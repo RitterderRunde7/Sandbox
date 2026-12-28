@@ -4339,20 +4339,19 @@ function setCakeWeight(value) {
 
 // This build keeps browser storage separate from the other Pages projects.
 let cat='Alle',q='',idx=-1,qty=1,weight=1,bigaTemp=22,bigaTarget='',yeast='fresh',hydration='Original Rezept',oilChoice='Original Rezept',checks=new Set();const app=document.querySelector('#app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
-let mode='Rezepte';function go(nextMode) {
-  if (nextMode === mode && idx >= 0) {
-    closeRecipe();
-    return;
-  }
-  const movingToAnotherTab = nextMode !== mode;
-  if (movingToAnotherTab) writeRecipeHistory();
-  if (nextMode === 'Backplan') bakePlanner.hintCollapsedReminder();
-  mode = nextMode;
-  cat = mode === 'Tipps' ? 'Wissen' : 'Alle';
-  q = '';
+let mode='Start';
+function go(nextMode, category, term='') {
+  closeFlyouts();
+  const nextCategory = category || (nextMode==='Tipps' ? 'Wissen' : 'Alle');
+  const moved = idx>=0 || nextMode!==mode || nextCategory!==cat || term!==q;
+  if (moved) writeRecipeHistory();
+  if (nextMode==='Backplan') bakePlanner.hintCollapsedReminder();
+  mode=nextMode;
+  cat=nextCategory;
+  q=term;
   home();
-  window.scrollTo({top: 0, behavior: 'instant'});
-  writeRecipeHistory(movingToAnotherTab);
+  window.scrollTo({top:0, behavior:'instant'});
+  writeRecipeHistory(moved);
 }
 
 data.push({
@@ -5339,7 +5338,7 @@ function animateRecipeScenes(grid, hero, returning) {
 
 function writeRecipeHistory(push = false) {
   const state = {
-    mode, cat, q, feature, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
+    design: 3, mode, cat, q, feature, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
     settings: idx >= 0 ? currentRecipeSettings() : null,
     saved: idx >= 0 && openSavedEntry ? JSON.stringify(openSavedEntry.settings ?? null) : null
   };
@@ -5370,6 +5369,9 @@ function returnToRecipeGrid(origin) {
 }
 
 function restoreRecipeHistory(state) {
+  closeFlyouts();
+  if (!state.design && state.index===-1 && state.mode==='Rezepte' && state.cat==='Alle' && !state.q)
+    state={...state,mode:'Start',scroll:0};
   const previousIndex = idx;
   const returningToGrid = state.index === -1 && previousIndex >= 0 &&
     recipeReturn?.mode === state.mode && recipeReturn.index === previousIndex &&
@@ -5402,6 +5404,8 @@ function restoreRecipeHistory(state) {
 
 function openRecipe(i, settings, savedEntry = null, recordHistory = true, fromFeature = false) {
   if (recordHistory) writeRecipeHistory();
+  disconnectReel?.();
+  optionsObserver?.disconnect();
   stopRecipeTransition();
   const fromTiles = !fromFeature && !savedEntry && (mode === 'Rezepte' || mode === 'Tipps');
   const grid = fromTiles ? captureRecipeTile(i) : null;
@@ -6139,21 +6143,21 @@ function recipeStepMarkup(recipe) {
 function render(){
   const d=data[idx];
   const readOnly=['Wissen','Setup'].includes(d.cat);
-  app.className=readOnly ? 'frame detail reading' : 'frame detail';
+  app.className=readOnly ? 'detail reading' : 'detail';
   app.innerHTML=`${coverMarkup(d,readOnly)}
-  <div class="detail-body">
+  <div class="detail-body frame">
   ${d.ing.length?`<section class="panel options" tabindex="-1" id="options">
     <h2>Mengen & Optionen</h2>
     ${d.briocheVariants?briocheControls():''}${d.bakeTimes?cakeControls(d):d.calzone?calzoneControls():hasPortionPresets(d)?portionControls(d):isLoafBread(d)?breadControls(d):isCrepe(d)?crepeControls():d.cat==='Pizza'?pizzaControls(d):`<div class="controls">${d.ganache?`<label>Wunschmenge (ml)<input type="number" min="1" value="${weight}" onchange="weight=Math.max(1,+this.value||1);amounts()"></label><label>Schokoladensorte<select class="yeast-select" onchange="chocolate=this.value;amounts()">${[["dark","Zartbitterschokolade"],["milk","Vollmilchschokolade"],["white","Weiße Schokolade"]].map(([v,n])=>`<option value="${v}" ${v===chocolate?"selected":""}>${n}</option>`).join("")}</select></label><div id="ganacheRatio">${ganacheBar()}</div>`:d.pesto?`${quantityPicker(true)}<label>Wunschgewicht pro Portion (g)<input id="pestoWeight" type="number" inputmode="numeric" min="1" step="1" value="${weight}" onchange="updatePresetWeight(this.value, '#pestoWeight');amounts()"></label>`:(d.salad||d.udon)?`${quantityPicker(true)}${d.salad?`<label>Dressing-Variante<select class="yeast-select" onchange="saladDressing=this.value;amounts()"><option value="original" ${saladDressing==="original"?"selected":""}>Mama’s Art (Original)</option><option value="modern" ${saladDressing==="modern"?"selected":""}>Moderne Art (Balsamico - Condimento Bianco)</option></select></label>`:""}`:d.baseMass?`<label>Wunschmenge (g)<select class="yeast-select" onchange="weight=+this.value;amounts()">${(d.maxMass?Array.from({length:Math.floor(d.maxMass/100)},(_,i)=>(i+1)*100):Array.from({length:30},(_,i)=>(i+1)*100)).map(v=>`<option value="${v}" ${v===weight?"selected":""}>${v.toLocaleString("de-DE")} g</option>`).join("")}</select></label>`:`${quantityPicker()}${d.g?`<label>Wunschgewicht (g)<input type="number" min="1" value="${weight}" onchange="weight=Math.max(1,+this.value||1);amounts()"></label>`:''}`}</div>`}${isPanini(d)?'<p class="note muted">Für ein Dönerbrötchen kannst du 220 g eingeben.</p>':d.hint&&d.cat!=='Pizza'?`<p class="note muted">${esc(d.hint)}</p>`:""}${d.pesto?pestoControls():''}${hasRollStockgareChoice(d)?rollStockgareControls():''}${d.hyd!==undefined?hydrationPanel(d):""}${hasOilChoice(d)?`<label>Mit ${esc(d.oilCfg[3])}?<select class="yeast-select" onchange="oilChoice=this.value;amounts()">${["Original Rezept","Ja","Nein"].map(v=>`<option ${v===oilChoice?"selected":""}>${v}</option>`).join("")}</select></label>`:""}${d.ing.some(i=>/^Frische Hefe/i.test(i[0]))?`<label>Hefeart<select class="yeast-select" onchange="yeast=this.value;amounts()"><option value="fresh" ${yeast==='fresh'?'selected':''}>Frische Hefe</option><option value="dry" ${yeast==='dry'?'selected':''}>Trockenhefe</option></select></label>`:''}${d.filling?`<label>Füllung<select class="yeast-select" onchange="changeRecipeFilling(this.value)">${Object.entries(recipeFillings).map(([value,{label}])=>`<option value="${value}" ${recipeFilling(filling)===recipeFillings[value]?'selected':''}>${label}</option>`).join('')}</select></label>`:""}</section>`:''}
   <div class="chapters">
     ${d.ing.length?`<section id="supply" tabindex="-1" class="panel">
-      <span class="tag">01 / Vorbereitung</span><h2>Zutaten</h2><div id="ingredients"></div>
+      <h2>Zutaten</h2><div id="ingredients"></div>
     </section>`:''}
     ${d.steps.length?`<section id="route" tabindex="-1" class="panel">
-      <span class="tag">02 / Backmodus</span><h2>Dein Fahrplan</h2>${d.name==="Pizza Biga (24h)"?bigaPanel():""}<progress id="progress" max="${d.steps.filter((_,index)=>activeRecipeStep(d,index)).length}" value="${recipeProgress(d)}"></progress><div id="steps">${recipeStepMarkup(d)}</div></section>`:''}
+      <h2>Dein Fahrplan</h2>${d.name==="Pizza Biga (24h)"?bigaPanel():""}<progress id="progress" max="${d.steps.filter((_,index)=>activeRecipeStep(d,index)).length}" value="${recipeProgress(d)}"></progress><div id="steps">${recipeStepMarkup(d)}</div></section>`:''}
     <section id="method" tabindex="-1" class="panel">
-      <span class="tag">${readOnly?'':d.steps.length?'03 / ':'02 / '}Originalwissen</span><h2>${d.cat==='Setup'?'Anleitung':d.cat==='Wissen'?'Notizen':'Zubereitung & Learnings'}</h2>${d.name==='Anstellgut (ASG)'?starterGuideMarkup():d.name==='Sauerteig Verhältnis'?sourdoughRatioMarkup():d.name==='Weitere Notizen'?kitchenNotesMarkup():d.name==='Mehlsorten'?flourGuideMarkup():d.sourdoughGuide?sourdoughGuideMarkup(d):d.calzone?`${recipeNotesMarkup(d)}<div id="calzone-preparation">${calzonePreparationMarkup()}</div>`:hasRollStockgareChoice(d)?`<div id="stockgare-notes">${recipeNotesMarkup(d)}</div>`:d.briocheVariants?`<div id="brioche-notes">${recipeNotesMarkup(d)}</div>`:d.filling?`<div id="filling-notes">${recipeNotesMarkup(d)}</div>`:d.pesto?`<div id="pesto-notes">${recipeNotesMarkup(d)}</div>`:(d.iphoneGuide||d.notes.length)?recipeNotesMarkup(d):''}${d.cutPic?`<img class="cake-cut" src="${d.cutPic}" alt="${esc(d.cutAlt)}" loading="lazy">`:''}${d.guide?`<img src="${d.guide}" alt="Gelungene und krisselige Ganache im Vergleich" style="width:100%;height:auto;border-radius:8px;margin-top:12px">`:""}</section>
-  </div></div>`;
+      <h2>${d.cat==='Setup'?'Anleitung':d.cat==='Wissen'?'Notizen':'Zubereitung & Learnings'}</h2>${d.name==='Anstellgut (ASG)'?starterGuideMarkup():d.name==='Sauerteig Verhältnis'?sourdoughRatioMarkup():d.name==='Weitere Notizen'?kitchenNotesMarkup():d.name==='Mehlsorten'?flourGuideMarkup():d.sourdoughGuide?sourdoughGuideMarkup(d):d.calzone?`${recipeNotesMarkup(d)}<div id="calzone-preparation">${calzonePreparationMarkup()}</div>`:hasRollStockgareChoice(d)?`<div id="stockgare-notes">${recipeNotesMarkup(d)}</div>`:d.briocheVariants?`<div id="brioche-notes">${recipeNotesMarkup(d)}</div>`:d.filling?`<div id="filling-notes">${recipeNotesMarkup(d)}</div>`:d.pesto?`<div id="pesto-notes">${recipeNotesMarkup(d)}</div>`:(d.iphoneGuide||d.notes.length)?recipeNotesMarkup(d):''}${d.cutPic?`<img class="cake-cut" src="${d.cutPic}" alt="${esc(d.cutAlt)}" loading="lazy">`:''}${d.guide?`<img src="${d.guide}" alt="Gelungene und krisselige Ganache im Vergleich" style="width:100%;height:auto;border-radius:8px;margin-top:12px">`:""}</section>
+  </div></div>${credits()}`;
   if (d.ing.length) amounts();
   bindDetailView();
   tick();
