@@ -168,7 +168,7 @@ function meta(item, details = false) {
   const {time} = titleParts(item);
   const items = [];
   if (time) items.push(['Uhr', time]);
-  if (item.ing.length && (!time || details)) items.push(['Zutaten',item.ing.length+' Zutaten']);
+  if (item.ing.length && (!time || details)) items.push(['Zutaten',ingredientCount(item)+' Zutaten']);
   if (item.steps.length && (details || !time)) {
     const n = item.steps.length - (hasRollStockgareChoice(item) ? 1 : 0);
     items.push(['Phasen',n+' Phasen']);
@@ -177,7 +177,7 @@ function meta(item, details = false) {
   return items.map(([id,label])=>`<span>${ico(id)}${esc(label)}</span>`).join('');
 }
 
-// Cover art only appears on the front page. Every recipe uses its own original photograph.
+// The six studio shots also introduce the corresponding families and recipes.
 const editions = [
   ['napoli','Pizza','Ein Stück Neapel. Frisch aus deinem Ofen.','Pizza Neapolitanisch (24-72h)','Alle Pizzen'],
   ['kruste','Sauerteigbrot','Kräftige Kruste. Luftige Krume.','Sauerteigbrot (15h)','Alle Brote'],
@@ -216,12 +216,13 @@ function frontPage(){
           </div>
         </div>
         <button class="artwork" tabindex="-1" aria-label="Foto – ${esc(name)} öffnen" onclick="openFeature(${index})">
-          <span class="product"><img src="assets/${art}.webp" width="1706" height="922" alt="" ${n===0?'fetchpriority="high"':'fetchpriority="low"'}></span>
-        </button>
+          ${artwork(art,n===0)}
+        </button>${movieToggle(art)}
       </section>`;
     }).join('')}</div>
     ${highlights()}${credits()}`;
   connectReel();
+  connectMovies();
 }
 
 // Scroll-snap keeps the picture rail usable by swipe, keyboard or click, without auto-play.
@@ -294,7 +295,7 @@ function connectReel(){
 function home(){
   stopRecipeTransition();
   disconnectReel?.();
-  optionsObserver?.disconnect();
+  disposeExperience();
   recipeReturn = null;
   idx = -1;
   syncScreenWakeLock();
@@ -305,54 +306,13 @@ function home(){
   if(mode==='Einkaufsliste') return renderShoppingList();
   if(mode==='Backplan') return bakePlanner.render();
   if(mode==='Start') return frontPage();
-  app.className='gallery';
-  app.innerHTML=`<section class="collection" aria-labelledby="gallery-title">
-      <nav class="categories" aria-label="Kategorien">
-        ${['Alle',...recipeCategories].map(c=>`<button type="button" aria-pressed="${cat===c}"
-          onclick="changeCategory('${c}')">${ico(c)}${c}</button>`).join('')}
-      </nav>
-      <div class="frame">
-        <div class="collection-top">
-          <h1 id="gallery-title"></h1>
-          <div class="find">${ico('Suche')}
-            <input type="search" class="home-search" aria-label="Auswahl durchsuchen" autocomplete="off"
-              placeholder="Suchen" value="${esc(q)}" oninput="updateSearch(this)" enterkeyhint="search">
-          </div>
-          <div class="switch" role="group" aria-label="Darstellung">
-            <button type="button" aria-label="Rasteransicht" aria-pressed="${!listLayout}" onclick="changeLayout(false)">${ico('Alle')}</button>
-            <button type="button" aria-label="Listenansicht" aria-pressed="${listLayout}" onclick="changeLayout(true)">${ico('Liste')}</button>
-          </div>
-        </div>
-        <div id="match-count" class="sr" role="status"></div>
-        <div class="grid" id="tiles"></div>
-      </div>
-    </section>${credits()}`;
-  tiles();
-  revealCategory();
+  showCollection();
 }
-function updateSearch(input) {
-  q = input.value;
+function updateSearch(input){
+  q=input.value;
   tiles();
   writeRecipeHistory();
 }
-function revealCategory() {
-  const rail=app.querySelector('.categories');
-  const current=rail.querySelector('[aria-pressed="true"]');
-  if(current)rail.scrollLeft=current.offsetLeft-(rail.clientWidth-current.clientWidth)/2;
-}
-function changeCategory(category){
-  cat=category;
-  mode=cat==='Wissen'?'Tipps':'Rezepte';
-  navUI();
-  const rail=app.querySelector('.categories');
-  [...rail.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===cat)));
-  revealCategory();
-  tiles();
-  window.scrollTo({top:0, behavior:'instant'});
-  writeRecipeHistory();
-}
-
-
 function changeLayout(list) {
   listLayout=list;
   setPreference('layout',list?'list':'grid');
@@ -361,8 +321,7 @@ function changeLayout(list) {
 }
 function clearFilters() {
   q='';
-  app.querySelector('.home-search').value='';
-  changeCategory('Alle');
+  go('Rezepte','Alle');
 }
 function tiles(){
   const target=document.querySelector('#tiles');
@@ -407,7 +366,7 @@ function bookmarkMenu(i) {
       <p class="muted">${esc(savedSummary(d,settings))}</p>
       <div class="save-actions">
         <button type="button" class="primary" data-save-default>Rezept merken</button>
-        <button type="button" onclick="this.closest('dialog').close();openRecipe(${i})">Anpassen</button>
+        <button type="button" onclick="this.closest('dialog').close();openRecipe(${i});jumpToSection('options',false)">Anpassen</button>
       </div>
       ${variants.length ? `<h3>Deine Varianten</h3>${variants.map(({entry,j})=>`<button class="variant" onclick="this.closest('dialog').close();go('Merkliste');openSavedRecipe(${j})">${esc(savedSummary(d,entry.settings))}${ico('Weiter')}</button>`).join('')}` : ''}
     </div>`;
@@ -436,55 +395,6 @@ function renderSavedRecipes() {
     ${savedRecipes.length ? `<div class="next-links"><button onclick="go('Einkaufsliste')">${ico('Einkaufsliste')} Einkaufsliste</button><button onclick="go('Backplan')">${ico('Backplan')} Backplan</button></div>` : ''}`;
 }
 
-function coverMarkup(d,readOnly){
-  const sections=[];
-  if (d.ing.length) sections.push(['options','Mengen'],['supply','Zutaten']);
-  if (d.steps.length) sections.push(['route','Fahrplan']);
-  sections.push(['method',readOnly?(d.cat==='Setup'?'Anleitung':'Notizen'):'Zubereitung']);
-  const title=esc(titleParts(d).title);
-  const links=sections.map(([key,label])=>`<button data-jump="${key}" onclick="jumpToSection('${key}')">${label}</button>`).join('');
-  return `<nav class="sections" aria-label="Im Rezept">
-    <div class="section-bar frame">
-      <button class="return" aria-label="Zurück" onclick="closeRecipe()">${ico('Zurück')}</button>
-      <button class="mini-title" onclick="closeChapters();window.scrollTo({top:0,behavior:reducedPanelMotion.matches?'instant':'smooth'})">${title}</button>
-      <button class="disclose" aria-label="Rezeptmenü" aria-expanded="false" aria-controls="chapter-links" onclick="toggleChapters()">${ico('Unten')}</button>
-      <div id="chapter-links">${links}
-        <button class="aux" onclick="go('Merkliste')">Merkliste</button>
-        <button class="aux" onclick="go('Backplan')">Backplan</button>
-        <button class="aux" onclick="closeChapters();newTimer()">Timer einstellen</button>
-      </div>
-      ${readOnly?`<button class="pill save-recipe" onclick="jumpToSection('method')">Lesen</button>`:
-        `<button type="button" class="pill save-recipe" onclick="saveRecipe()" aria-describedby="saveHint">Merken</button>
-          <span class="sr" id="saveHint">Speichert das Rezept mit deinen aktuellen Mengen und Einstellungen in der Merkliste.</span>
-          <span class="sr" id="saveFeedback" role="status"></span>`}
-    </div>
-  </nav>
-  <div class="hero">
-    <div class="intro frame">
-      <h1 tabindex="-1">${title}</h1>
-      ${readOnly?'':`<div class="facts">${meta(d,true)}</div>`}
-      <div class="direct">
-        ${readOnly?`<button onclick="jumpToSection('method')">${sections[0][1]} ${ico('Weiter')}</button>`:
-        `<button onclick="jumpToSection('options')">Mengen anpassen ${ico('Weiter')}</button>
-        <button onclick="jumpToSection('${d.steps.length?'route':'method'}')">${d.steps.length?'Zum Fahrplan':'Zubereitung'} ${ico('Weiter')}</button>`}
-      </div>
-    </div>
-    <button type="button" class="full-photo" onclick="fullPhoto(this.querySelector('img'))" aria-label="Foto vergrößern">
-      <img src="${d.pic}" alt="${esc(d.alt||d.name)}" fetchpriority="high"><span class="zoom">${ico('Zoom')}</span>
-    </button>
-  </div>`;
-}
-function toggleChapters() {
-  const button=app.querySelector('.disclose');
-  button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
-}
-function closeChapters() {
-  app.querySelector('.disclose')?.setAttribute('aria-expanded','false');
-}
-document.addEventListener('click',event=>{if(!event.target.closest('.sections'))closeChapters()});
-
-
-
 function fullPhoto(img) {
   const modal=document.querySelector('#picture');
   const big=modal.querySelector('img');
@@ -496,54 +406,3 @@ document.querySelector('#picture').addEventListener('click',e=>e.currentTarget.c
 document.querySelector('#bookmark-dialog').addEventListener('click',e=>{
   if (e.target===e.currentTarget) e.target.close();
 });
-
-function jumpToSection(id) {
-  closeChapters();
-  const section=document.getElementById(id);
-  if (!section) return;
-  section.scrollIntoView({block:'start',behavior:reducedPanelMotion.matches?'instant':'smooth'});
-  section.focus({preventScroll:true});
-}
-let scrollQueued=false;
-function indicateSection() {
-  scrollQueued=false;
-  const links=[...document.querySelectorAll('.sections [data-jump]')].filter(link=>link.offsetWidth);
-  if (!links.length) return;
-  let active=links[0];
-  const bottom=Math.ceil(window.scrollY + window.innerHeight)>=document.documentElement.scrollHeight-2;
-  for (const link of links) {
-    const section=document.getElementById(link.dataset.jump);
-    if (section && (bottom || section.getBoundingClientRect().top<=link.getBoundingClientRect().bottom+48)) active=link;
-  }
-  links.forEach(link=>{
-    if (link===active) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
-  });
-}
-function onSectionScroll(){
-  if (scrollQueued || !document.querySelector('.sections')) return;
-  scrollQueued=true;
-  requestAnimationFrame(indicateSection);
-}
-window.addEventListener('scroll',onSectionScroll,{passive:true});
-window.addEventListener('resize',onSectionScroll);
-
-function bindDetailView() {
-  document.title=titleParts(data[idx]).title+' · Pizza, Brot & mehr';
-  const settings=app.querySelector('#options');
-  if (settings) {
-    const refresh=()=>{
-      if (!settings.isConnected) return;
-      settings.classList.toggle('can-pin',settings.offsetHeight < window.innerHeight-180);
-    };
-    refresh();
-    if (window.ResizeObserver) {
-      optionsObserver?.disconnect();
-      optionsObserver=new ResizeObserver(refresh);
-      optionsObserver.observe(settings);
-    }
-  }
-  onSectionScroll();
-}
-let optionsObserver;
-

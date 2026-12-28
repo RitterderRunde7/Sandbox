@@ -16,10 +16,12 @@
         document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="studio.css?v=3">
+  <link rel="stylesheet" href="studio.css?v=4">
+  <link rel="stylesheet" href="recipe.css?v=4">
   <link rel="preload" href="assets/napoli.webp" as="image" fetchpriority="high">
-  <script defer src="studio.js?v=3"></script>
-  <script defer src="app.js?v=3"></script>
+  <script defer src="studio.js?v=4"></script>
+  <script defer src="experience.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
 <header id="masthead">
@@ -59,6 +61,7 @@
 </dialog>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="choices" aria-labelledby="choices-title"></dialog>
 <dialog id="picture" aria-label="Foto in voller Größe">
   <button class="circle close" type="button" aria-label="Bild schließen" onclick="this.closest('dialog').close()" autofocus></button>
   <img alt="">

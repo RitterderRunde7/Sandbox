@@ -4346,6 +4346,7 @@ function go(nextMode, category, term='') {
   const moved = idx>=0 || nextMode!==mode || nextCategory!==cat || term!==q;
   if (moved) writeRecipeHistory();
   if (nextMode==='Backplan') bakePlanner.hintCollapsedReminder();
+  shelfIndex=0;
   mode=nextMode;
   cat=nextCategory;
   q=term;
@@ -5303,7 +5304,7 @@ function captureRecipePart(element) {
 // The same photo moves from the recipe card into the detail header and back.
 function animateRecipeScenes(grid, hero, returning) {
   const tile = grid.selected;
-  if (!tile.image || !hero.image) return;
+  if (!tile.image || !hero.image || tile.image.element.src!==hero.image.element.src) return;
   const from = returning ? hero.image : tile.image;
   const to = returning ? tile.image : hero.image;
   if ([from, to].some(({rect})=>rect.bottom<=0 || rect.top>=innerHeight || !rect.width)) return;
@@ -5338,7 +5339,7 @@ function animateRecipeScenes(grid, hero, returning) {
 
 function writeRecipeHistory(push = false) {
   const state = {
-    design: 3, mode, cat, q, feature, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
+    design: 4, mode, cat, q, feature, shelf: shelfIndex, panel: activePanel, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
     settings: idx >= 0 ? currentRecipeSettings() : null,
     saved: idx >= 0 && openSavedEntry ? JSON.stringify(openSavedEntry.settings ?? null) : null
   };
@@ -5379,6 +5380,7 @@ function restoreRecipeHistory(state) {
   const alreadyOnGrid = previousIndex === -1 && mode === state.mode &&
     cat === state.cat && q === state.q && app.querySelector('#tiles');
   feature = state.feature ?? 0;
+  shelfIndex = state.shelf ?? 0;
   mode = state.mode;
   cat = state.cat;
   q = state.q;
@@ -5399,13 +5401,15 @@ function restoreRecipeHistory(state) {
     entry.name === data[state.index].name && JSON.stringify(entry.settings ?? null) === state.saved) : null;
   openRecipe(state.index, state.settings, saved, false);
   recipeReturn = state.origin;
+  if (state.panel) choosePanel(state.panel, false);
   if (state.scroll !== 0) window.scrollTo({top: state.scroll, behavior: 'instant'});
 }
 
 function openRecipe(i, settings, savedEntry = null, recordHistory = true, fromFeature = false) {
   if (recordHistory) writeRecipeHistory();
   disconnectReel?.();
-  optionsObserver?.disconnect();
+  disposeExperience();
+  activePanel = "options";
   stopRecipeTransition();
   const fromTiles = !fromFeature && !savedEntry && (mode === 'Rezepte' || mode === 'Tipps');
   const grid = fromTiles ? captureRecipeTile(i) : null;
@@ -6135,29 +6139,28 @@ app.addEventListener('click', event => {
 function recipeStepMarkup(recipe) {
   return recipeSteps(recipe,bigaTemp,weight,cakePan,calzoneMethod,briocheVariant).map(([name,duration,note],i) => {
     if (!activeRecipeStep(recipe, i)) return '';
-    return `<div class="row step ${duration?'':'action'}"><input type="checkbox" ${checks.has(i)?"checked":""}
-      onchange="toggle(${i},this.checked)" aria-label="${esc(bakingStepLabel(name))}"><div class="recipe-step-copy"><strong>${bakingHelpMarkup(bakingStepLabel(name))}</strong>${duration?`<br>${esc(duration)}`:""}<br><small>${bakingHelpMarkup(note, name)}</small></div>
-      ${duration?`<button class="step-timer" onclick="startFrom('${esc(duration)}')">${ico('Timer')} Timer</button>`:""}</div>`;
+    return phaseMarkup(name,duration,note,i);
   }).join('');
 }
 function render(){
   const d=data[idx];
   const readOnly=['Wissen','Setup'].includes(d.cat);
+  disposeExperience();
   app.className=readOnly ? 'detail reading' : 'detail';
   app.innerHTML=`${coverMarkup(d,readOnly)}
-  <div class="detail-body frame">
+  ${workStart(d,readOnly)}
   ${d.ing.length?`<section class="panel options" tabindex="-1" id="options">
-    <h2>Mengen & Optionen</h2>
+    <h2 class="sr">Mengen und Optionen</h2>
     ${d.briocheVariants?briocheControls():''}${d.bakeTimes?cakeControls(d):d.calzone?calzoneControls():hasPortionPresets(d)?portionControls(d):isLoafBread(d)?breadControls(d):isCrepe(d)?crepeControls():d.cat==='Pizza'?pizzaControls(d):`<div class="controls">${d.ganache?`<label>Wunschmenge (ml)<input type="number" min="1" value="${weight}" onchange="weight=Math.max(1,+this.value||1);amounts()"></label><label>Schokoladensorte<select class="yeast-select" onchange="chocolate=this.value;amounts()">${[["dark","Zartbitterschokolade"],["milk","Vollmilchschokolade"],["white","Weiße Schokolade"]].map(([v,n])=>`<option value="${v}" ${v===chocolate?"selected":""}>${n}</option>`).join("")}</select></label><div id="ganacheRatio">${ganacheBar()}</div>`:d.pesto?`${quantityPicker(true)}<label>Wunschgewicht pro Portion (g)<input id="pestoWeight" type="number" inputmode="numeric" min="1" step="1" value="${weight}" onchange="updatePresetWeight(this.value, '#pestoWeight');amounts()"></label>`:(d.salad||d.udon)?`${quantityPicker(true)}${d.salad?`<label>Dressing-Variante<select class="yeast-select" onchange="saladDressing=this.value;amounts()"><option value="original" ${saladDressing==="original"?"selected":""}>Mama’s Art (Original)</option><option value="modern" ${saladDressing==="modern"?"selected":""}>Moderne Art (Balsamico - Condimento Bianco)</option></select></label>`:""}`:d.baseMass?`<label>Wunschmenge (g)<select class="yeast-select" onchange="weight=+this.value;amounts()">${(d.maxMass?Array.from({length:Math.floor(d.maxMass/100)},(_,i)=>(i+1)*100):Array.from({length:30},(_,i)=>(i+1)*100)).map(v=>`<option value="${v}" ${v===weight?"selected":""}>${v.toLocaleString("de-DE")} g</option>`).join("")}</select></label>`:`${quantityPicker()}${d.g?`<label>Wunschgewicht (g)<input type="number" min="1" value="${weight}" onchange="weight=Math.max(1,+this.value||1);amounts()"></label>`:''}`}</div>`}${isPanini(d)?'<p class="note muted">Für ein Dönerbrötchen kannst du 220 g eingeben.</p>':d.hint&&d.cat!=='Pizza'?`<p class="note muted">${esc(d.hint)}</p>`:""}${d.pesto?pestoControls():''}${hasRollStockgareChoice(d)?rollStockgareControls():''}${d.hyd!==undefined?hydrationPanel(d):""}${hasOilChoice(d)?`<label>Mit ${esc(d.oilCfg[3])}?<select class="yeast-select" onchange="oilChoice=this.value;amounts()">${["Original Rezept","Ja","Nein"].map(v=>`<option ${v===oilChoice?"selected":""}>${v}</option>`).join("")}</select></label>`:""}${d.ing.some(i=>/^Frische Hefe/i.test(i[0]))?`<label>Hefeart<select class="yeast-select" onchange="yeast=this.value;amounts()"><option value="fresh" ${yeast==='fresh'?'selected':''}>Frische Hefe</option><option value="dry" ${yeast==='dry'?'selected':''}>Trockenhefe</option></select></label>`:''}${d.filling?`<label>Füllung<select class="yeast-select" onchange="changeRecipeFilling(this.value)">${Object.entries(recipeFillings).map(([value,{label}])=>`<option value="${value}" ${recipeFilling(filling)===recipeFillings[value]?'selected':''}>${label}</option>`).join('')}</select></label>`:""}</section>`:''}
-  <div class="chapters">
+  
     ${d.ing.length?`<section id="supply" tabindex="-1" class="panel">
-      <h2>Zutaten</h2><div id="ingredients"></div>
+      <div class="title-line"><h2>Zutaten.</h2><output id="gathered"></output></div><div id="ingredients"></div>
     </section>`:''}
     ${d.steps.length?`<section id="route" tabindex="-1" class="panel">
-      <h2>Dein Fahrplan</h2>${d.name==="Pizza Biga (24h)"?bigaPanel():""}<progress id="progress" max="${d.steps.filter((_,index)=>activeRecipeStep(d,index)).length}" value="${recipeProgress(d)}"></progress><div id="steps">${recipeStepMarkup(d)}</div></section>`:''}
+      <div class="title-line"><h2>Fahrplan.</h2><button class="text-btn" id="step-view" onclick="switchStepView()"></button></div>${d.name==="Pizza Biga (24h)"?bigaPanel():""}<progress aria-label="Erledigte Schritte" id="progress" max="${d.steps.filter((_,index)=>activeRecipeStep(d,index)).length}" value="${recipeProgress(d)}"></progress><div id="steps">${recipeStepMarkup(d)}</div><div id="step-nav"></div></section>`:''}
     <section id="method" tabindex="-1" class="panel">
-      <h2>${d.cat==='Setup'?'Anleitung':d.cat==='Wissen'?'Notizen':'Zubereitung & Learnings'}</h2>${d.name==='Anstellgut (ASG)'?starterGuideMarkup():d.name==='Sauerteig Verhältnis'?sourdoughRatioMarkup():d.name==='Weitere Notizen'?kitchenNotesMarkup():d.name==='Mehlsorten'?flourGuideMarkup():d.sourdoughGuide?sourdoughGuideMarkup(d):d.calzone?`${recipeNotesMarkup(d)}<div id="calzone-preparation">${calzonePreparationMarkup()}</div>`:hasRollStockgareChoice(d)?`<div id="stockgare-notes">${recipeNotesMarkup(d)}</div>`:d.briocheVariants?`<div id="brioche-notes">${recipeNotesMarkup(d)}</div>`:d.filling?`<div id="filling-notes">${recipeNotesMarkup(d)}</div>`:d.pesto?`<div id="pesto-notes">${recipeNotesMarkup(d)}</div>`:(d.iphoneGuide||d.notes.length)?recipeNotesMarkup(d):''}${d.cutPic?`<img class="cake-cut" src="${d.cutPic}" alt="${esc(d.cutAlt)}" loading="lazy">`:''}${d.guide?`<img src="${d.guide}" alt="Gelungene und krisselige Ganache im Vergleich" style="width:100%;height:auto;border-radius:8px;margin-top:12px">`:""}</section>
-  </div></div>${credits()}`;
+      <h2>${d.cat==='Setup'?'Anleitung.':d.cat==='Wissen'?'Notizen.':'Zubereitung.'}</h2>${d.name==='Anstellgut (ASG)'?starterGuideMarkup():d.name==='Sauerteig Verhältnis'?sourdoughRatioMarkup():d.name==='Weitere Notizen'?kitchenNotesMarkup():d.name==='Mehlsorten'?flourGuideMarkup():d.sourdoughGuide?sourdoughGuideMarkup(d):d.calzone?`${recipeNotesMarkup(d)}<div id="calzone-preparation">${calzonePreparationMarkup()}</div>`:hasRollStockgareChoice(d)?`<div id="stockgare-notes">${recipeNotesMarkup(d)}</div>`:d.briocheVariants?`<div id="brioche-notes">${recipeNotesMarkup(d)}</div>`:d.filling?`<div id="filling-notes">${recipeNotesMarkup(d)}</div>`:d.pesto?`<div id="pesto-notes">${recipeNotesMarkup(d)}</div>`:(d.iphoneGuide||d.notes.length)?recipeNotesMarkup(d):''}${d.cutPic?`<img class="cake-cut" src="${d.cutPic}" alt="${esc(d.cutAlt)}" loading="lazy">`:''}${d.guide?`<img src="${d.guide}" alt="Gelungene und krisselige Ganache im Vergleich" style="width:100%;height:auto;border-radius:8px;margin-top:12px">`:""}</section>
+  ${workEnd(d,readOnly)}${credits()}`;
   if (d.ing.length) amounts();
   bindDetailView();
   tick();
@@ -6275,7 +6278,10 @@ function amounts() {
       const amount = recipeIngredientAmount(name, value, d, factor, eggs);
       const garlic = d.baseMass && /Solo-Knoblauch/.test(name)
         ? `<br><small>Alternativ ca. ${(6 * factor).toLocaleString('de-DE', {maximumFractionDigits: 1})} Knoblauchzehen</small>` : '';
-      return heading + `<div class="row"><input id="ingredient-${lineIndex}" type="checkbox"><label for="ingredient-${lineIndex}">${esc(recipeIngredientLabel(name, value, d, eggs))}${ingredientNote ? `<br><small>${esc(ingredientNote)}</small>` : ''}${garlic}</label><strong>${amount}</strong></div>`;
+      const label = recipeIngredientLabel(name, value, d, eggs);
+      const pieces = /^[-\d.,]+$/.test(amount) && label.match(/^(.*) \((ml|g|Stück|Prise)\)$/);
+      const unit = pieces ? pieces[2] === 'Prise' && amount !== '1' ? 'Prisen' : pieces[2] : '';
+      return heading + `<div class="row"><input id="ingredient-${lineIndex}" type="checkbox" aria-describedby="measure-${lineIndex}"><label for="ingredient-${lineIndex}">${esc(pieces ? pieces[1] : label)}${ingredientNote ? `<br><small>${esc(ingredientNote)}</small>` : ''}${garlic}</label><strong id="measure-${lineIndex}">${amount}${unit ? ` <span class="unit">${unit}</span>` : ''}</strong></div>`;
     }).join('');
 }
 
@@ -6594,7 +6600,7 @@ function recipeSteps(d,temperature=bigaTemp,weight=d.bakeTimes ? cakeFormWeight(
   }
   if(d.name!=="Pizza Biga (24h)")return d.steps;let m=bigaMinutes(temperature);return d.steps.map((s,i)=>i<4?[s[0],String(Math.round(m[i]*100)/100)+"min",i===1?"":temperature+"°C"]:s)}
 
-function bigaPanel(){let m=bigaMinutes(),end=new Date(bigaTarget),start=new Date(end.getTime()-m.reduce((a,b)=>a+b,0)*60000),ready=new Date(start.getTime()+m[0]*60000);let date=x=>isNaN(x.getTime())?"–":x.toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});let duration=x=>{let sec=Math.round(x*60);return Math.floor(sec/3600)+" h "+Math.floor(sec%3600/60)+" min"+(sec%60?" "+sec%60+" s":"")};return `<div class="panel biga"><label>Aktuelle Raumtemperatur<select class="yeast-select" onchange="bigaTemp=+this.value;render()">${Array.from({length:15},(_,i)=>17+i).map(t=>`<option value="${t}" ${t===bigaTemp?"selected":""}>${t} °C</option>`).join("")}</select></label><label>Wunschtermin/Uhrzeit<input type="datetime-local" value="${esc(bigaTarget)}" onchange="bigaTarget=this.value;render()"></label><p><strong>Startzeit:</strong> ${date(start)}<br><strong>Vorteig fertig:</strong> ${date(ready)}</p><p>Vorteig: ${duration(m[0])}<br>Knetzeit: ${duration(m[1])}<br>Stockgare: ${duration(m[2])}<br>Stückgare: ${duration(m[3])}</p></div>`} function toggle(i, done) {
+function bigaPanel(){let m=bigaMinutes(),end=new Date(bigaTarget),start=new Date(end.getTime()-m.reduce((a,b)=>a+b,0)*60000),ready=new Date(start.getTime()+m[0]*60000);let date=x=>isNaN(x.getTime())?"–":x.toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});let duration=x=>{let sec=Math.round(x*60);return Math.floor(sec/3600)+" h "+Math.floor(sec%3600/60)+" min"+(sec%60?" "+sec%60+" s":"")};return `<div class="panel biga"><label>Aktuelle Raumtemperatur<select class="yeast-select" onchange="bigaTemp=+this.value;refreshBiga()">${Array.from({length:15},(_,i)=>17+i).map(t=>`<option value="${t}" ${t===bigaTemp?"selected":""}>${t} °C</option>`).join("")}</select></label><label>Wunschtermin/Uhrzeit<input type="datetime-local" value="${esc(bigaTarget)}" onchange="bigaTarget=this.value;refreshBiga()"></label><p><strong>Startzeit:</strong> ${date(start)}<br><strong>Vorteig fertig:</strong> ${date(ready)}</p><p>Vorteig: ${duration(m[0])}<br>Knetzeit: ${duration(m[1])}<br>Stockgare: ${duration(m[2])}<br>Stückgare: ${duration(m[3])}</p></div>`} function toggle(i, done) {
   const wasChecked = checks.has(i);
   if (done) checks.add(i);
   else checks.delete(i);
