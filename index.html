@@ -16,12 +16,12 @@
         document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="studio.css?v=4.2">
-  <link rel="stylesheet" href="recipe.css?v=4.2">
+  <link rel="stylesheet" href="studio.css?v=4.3">
+  <link rel="stylesheet" href="recipe.css?v=4.3">
   <link rel="preload" href="assets/napoli.webp" as="image" fetchpriority="high">
-  <script defer src="studio.js?v=4.2"></script>
+  <script defer src="studio.js?v=4.3"></script>
   <script defer src="experience.js?v=4.2"></script>
-  <script defer src="app.js?v=4.2"></script>
+  <script defer src="app.js?v=4.3"></script>
 </head>
 <body>
 <header id="masthead">
@@ -75,42 +75,66 @@
 </dialog>
 <dialog id="timer-duration-dialog" aria-labelledby="timer-duration-title">
   <form id="timer-duration-form">
-    <h2 id="timer-duration-title">Timer einstellen</h2>
+    <h2 id="timer-duration-title"><span data-panel-icon="Timer"></span>Timer einstellen</h2>
     <div class="timer-duration-fields">
-      <label>Stunden<select class="yeast-select" id="timer-duration-hours"></select></label>
-      <label>Minuten<select class="yeast-select" id="timer-duration-minutes"></select></label>
+      <label>Stunden<select id="timer-duration-hours"></select><span data-panel-icon="Auswahl"></span></label>
+      <span class="time-colon" aria-hidden="true">:</span>
+      <label>Minuten<select id="timer-duration-minutes"></select><span data-panel-icon="Auswahl"></span></label>
     </div>
+    <label class="timer-manual" hidden>Minuten<input id="timer-duration-manual" inputmode="decimal" autocomplete="off"></label>
     <div class="timer-duration-actions">
       <button type="button" id="timer-duration-cancel">Abbrechen</button>
-      <button type="submit">Starten</button>
+      <button type="submit"><span data-panel-icon="Play"></span>Starten</button>
     </div>
   </form>
 </dialog>
 <template id="timer-template">
   <div class="timer timer-panel" role="region" aria-label="Timer">
-    <strong class="timer-task" hidden></strong>
-    <span class="timer-clock"></span>
-    <span class="timer-status" role="status" hidden></span>
-    <button class="timer-extend" type="button" data-minutes="5" aria-label="Timer um fünf Minuten verlängern">+5 min</button>
-    <button class="timer-extend" type="button" data-minutes="10" aria-label="Timer um zehn Minuten verlängern">+10 min</button>
+    <div class="timer-face" aria-hidden="true">
+      <svg viewBox="0 0 48 48" class="timer-ring" fill="none" stroke-width="3.25">
+        <circle cx="24" cy="24" r="21.5"/>
+        <circle cx="24" cy="24" r="21.5" class="timer-arc" pathLength="100" stroke-dasharray="100" stroke-linecap="round"/>
+      </svg>
+      <span data-panel-icon="Timer"></span>
+      <span data-panel-icon="Glocke"></span>
+    </div>
+    <div class="timer-readout">
+      <strong class="timer-task" hidden></strong>
+      <span class="timer-clock" role="timer"></span>
+      <span class="timer-status" role="status" hidden></span>
+    </div>
+    <button class="timer-fold panel-fold" type="button" aria-label="Timer minimieren"><span data-panel-icon="Weiter"></span></button>
     <div class="timer-footer" hidden>
+      <button class="timer-extend" type="button" data-minutes="5" aria-label="Timer um fünf Minuten verlängern">+5 min</button>
+      <button class="timer-extend" type="button" data-minutes="10" aria-label="Timer um zehn Minuten verlängern">+10 min</button>
       <button class="timer-stop" type="button">Stopp</button>
-      <button class="timer-iphone" type="button" hidden>An iPhone senden</button>
+      <button class="timer-iphone" type="button" hidden><span data-panel-icon="Telefon"></span>An iPhone senden</button>
     </div>
     <button class="timer-peek" type="button" aria-label="Timer wieder anzeigen" hidden></button>
   </div>
 </template>
 <div id="bottom-dock">
   <aside id="bake-reminder" aria-label="Nächster Backschritt" hidden>
-    <div role="status" aria-atomic="true">
-      <small id="bake-reminder-status"></small>
-      <small id="bake-reminder-recipe"></small>
-      <strong id="bake-reminder-step"></strong>
+    <div class="reminder-info" role="status" aria-atomic="true">
+      <div class="reminder-heading"><span data-panel-icon="Backplan"></span><span id="bake-reminder-status"></span></div>
+      <div class="reminder-details">
+        <img id="bake-reminder-photo" alt="" width="68" height="68">
+        <div>
+          <strong id="bake-reminder-step"></strong>
+          <span id="bake-reminder-recipe"></span>
+          <span id="bake-reminder-time"></span>
+        </div>
+      </div>
     </div>
-    <button id="bake-reminder-minimize" type="button" aria-label="Backplan-Hinweis minimieren">_</button>
-    <button id="bake-reminder-done" type="button"></button>
-    <button id="bake-reminder-peek" type="button" aria-label="Backplan-Hinweis wieder anzeigen" hidden>Als Nächstes</button>
-    <button id="bake-reminder-tab" type="button" aria-label="Minimierten Backplan-Hinweis öffnen" hidden></button>
+    <button id="bake-reminder-minimize" class="panel-fold" type="button" aria-label="Backplan-Hinweis minimieren"><span data-panel-icon="Unten"></span></button>
+    <button id="bake-reminder-done" type="button"><span data-panel-icon="Haken"></span><span></span></button>
+    <button id="bake-reminder-peek" type="button" aria-label="Backplan-Hinweis wieder anzeigen" hidden>
+      <span data-panel-icon="Backplan"></span><span class="reminder-state"></span>
+    </button>
+    <button id="bake-reminder-tab" type="button" aria-label="Minimierten Backplan-Hinweis öffnen" hidden>
+      <span data-panel-icon="Backplan"></span><span class="reminder-state"></span>
+      <span class="reminder-summary"></span><span data-panel-icon="Aufklappen"></span>
+    </button>
   </aside>
 </div></body>
 </html>

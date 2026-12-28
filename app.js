@@ -6640,31 +6640,50 @@ function startFrom(duration) {
 }
 
 function customTimer() {
-  if (!hasTimerRoom()) return;
-  const minutes = Number(prompt('Timer in Minuten', '10'));
-  if (minutes > 0) start(minutes);
+  if (hasTimerRoom()) chooseTimerDuration(10, 10, true);
 }
 
 const timerDurationDialog = document.querySelector('#timer-duration-dialog');
 const timerDurationHours = document.querySelector('#timer-duration-hours');
 const timerDurationMinutes = document.querySelector('#timer-duration-minutes');
+const timerManualMinutes = document.querySelector('#timer-duration-manual');
+const timerForm = document.querySelector('#timer-duration-form');
 
-function chooseTimerDuration(initialMinutes, maxMinutes) {
-  const initial = Math.round(initialMinutes);
-  const hourCount = Math.max(168, Math.ceil(maxMinutes / 60) + 1);
-  timerDurationHours.innerHTML = Array.from({length: hourCount + 1}, (_, h) =>
-    `<option value="${h}">${h} h</option>`).join('');
-  timerDurationMinutes.innerHTML = Array.from({length: 60}, (_, m) =>
-    `<option value="${m}">${m} min</option>`).join('');
-  timerDurationHours.value = String(Math.floor(initial / 60));
-  timerDurationMinutes.value = String(initial % 60);
-  timerDurationDialog.showModal();
+function chosenMinutes() {
+  return timerManualMinutes.disabled
+    ? Number(timerDurationHours.value) * 60 + Number(timerDurationMinutes.value)
+    : Number(timerManualMinutes.value.trim().replace(',', '.'));
 }
 
-document.querySelector('#timer-duration-form').addEventListener('submit', event => {
+function validateTimerDuration(){
+  const minutes=chosenMinutes();
+  timerForm.querySelector('[type=submit]').disabled=!(minutes > 0 && Number.isFinite(minutes * 60000));
+}
+
+function chooseTimerDuration(initialMinutes, maxMinutes, manual = false) {
+  const initial = Math.round(initialMinutes);
+  const hourCount = Math.max(168, Math.ceil(maxMinutes / 60) + 1);
+  timerForm.querySelector('.timer-duration-fields').hidden = manual;
+  timerManualMinutes.closest('label').hidden = !manual;
+  timerManualMinutes.disabled = !manual;
+  timerManualMinutes.value = String(initialMinutes);
+  timerDurationHours.innerHTML = Array.from({length: hourCount + 1}, (_, h) =>
+    `<option value="${h}">${String(h).padStart(2, '0')}</option>`).join('');
+  timerDurationMinutes.innerHTML = Array.from({length: 60}, (_, m) =>
+    `<option value="${m}">${String(m).padStart(2, '0')}</option>`).join('');
+  timerDurationHours.value = String(Math.floor(initial / 60));
+  timerDurationMinutes.value = String(initial % 60);
+  validateTimerDuration();
+  timerDurationDialog.showModal();
+  if (manual) timerManualMinutes.select();
+}
+
+timerForm.addEventListener('input', validateTimerDuration);
+timerForm.addEventListener('change', validateTimerDuration);
+timerForm.addEventListener('submit', event => {
   event.preventDefault();
-  const minutes = Number(timerDurationHours.value) * 60 + Number(timerDurationMinutes.value);
-  if (minutes <= 0) return;
+  const minutes = chosenMinutes();
+  if (!Number.isFinite(minutes * 60000) || minutes <= 0) return;
   timerDurationDialog.close();
   start(minutes);
 });
@@ -6736,11 +6755,13 @@ function sendTimerToiPhone(timer) {
 
 function makeTimer(deadline, {
   title = '', color = '', plan = null, nextTitle = '', phaseId = '', adjustment = 'duration',
-  restored = false, docked = true, finished = false
+  restored = false, docked = true, finished = false, ringStart = restored ? null : Date.now()
 } = {}) {
   const panel = timerTemplate.content.firstElementChild.cloneNode(true);
   const timer = {
-    deadline, title, color, plan, nextTitle, phaseId, adjustment, finished: finished || deadline <= Date.now(), docked, panel,
+    deadline, title, color, plan, nextTitle, phaseId, adjustment, finished: finished || deadline <= Date.now(), docked, panel, ringStart,
+    arc: panel.querySelector('.timer-arc'),
+    fold: panel.querySelector('.timer-fold'),
     titleNode: panel.querySelector('.timer-task'),
     clock: panel.querySelector('.timer-clock'),
     status: panel.querySelector('.timer-status'),
@@ -6750,13 +6771,19 @@ function makeTimer(deadline, {
     stop: panel.querySelector('.timer-stop'),
     peek: panel.querySelector('.timer-peek')
   };
+  const dockTimer = () => {
+    timer.docked = true;
+    panel.classList.remove('show-swipe-hint');
+    paintTimer(timer);
+    saveTimers();
+  };
+  timer.fold.addEventListener('click', () => {
+    dockTimer();
+    timer.peek.focus({preventScroll:true});
+  });
   timer.swipe = listenForPanelSwipe(panel, [timer.peek], () => !timer.finished, direction => {
-    if (direction === 'right') {
-      timer.docked = true;
-      panel.classList.toggle('show-swipe-hint', false);
-      paintTimer(timer);
-      saveTimers();
-    } else openTimer(timer);
+    if (direction === 'right') dockTimer();
+    else openTimer(timer);
   });
   timer.peek.addEventListener('click', () => {
     if (!timer.docked) return;
@@ -6830,8 +6857,8 @@ function removeTimer(timer) {
 }
 
 function saveTimers() {
-  const snapshot = timers.map(({deadline, title, nextTitle, plan, finished, docked}) =>
-    ({deadline, title, nextTitle, fingerprint: plan?.fingerprint ?? null, finished, docked}));
+  const snapshot = timers.map(({deadline, title, nextTitle, plan, finished, docked, ringStart}) =>
+    ({deadline, title, nextTitle, fingerprint: plan?.fingerprint ?? null, finished, docked, ringStart}));
   try {
     localStorage.setItem('sandbox:' + timersStorageKey, JSON.stringify(snapshot));
   } catch {
@@ -6856,6 +6883,7 @@ function restoreTimers() {
     const wasFinished = entry.finished === true;
     const deadline = wasFinished ? entry.deadline : countdown?.deadline ?? entry.deadline;
     makeTimer(deadline, {
+      ringStart: entry.ringStart,
       ...countdown,
       ...(wasFinished ? {title: entry.title, nextTitle: entry.nextTitle} : {}),
       restored: true,
@@ -6884,9 +6912,19 @@ function paintTimer(timer, now = Date.now()) {
     ? `${Math.floor(minutes / 60)}h ${minutes % 60}min`
     : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   timer.panel.classList.toggle('is-docked', timer.docked);
+  timer.panel.classList.toggle('is-finished', timer.finished);
   timer.panel.style.setProperty('--timer-color', timer.color);
-  timer.titleNode.textContent = timer.title;
-  timer.titleNode.hidden = timer.docked || !timer.title;
+  // The arc illustrates remaining time only. Older saved timers without a
+  // known start keep the plain stopwatch until their original deadline.
+  const hasRange = Number.isFinite(timer.ringStart) && timer.ringStart < timer.deadline;
+  timer.panel.classList.toggle('has-range', hasRange);
+  if (hasRange && !timer.finished) {
+    const elapsed = (now - timer.ringStart) / (timer.deadline - timer.ringStart);
+    timer.arc.style.strokeDashoffset = String(Math.min(100, Math.max(0, elapsed * 100)));
+  }
+  timer.fold.hidden = timer.docked || timer.finished;
+  if (timer.titleNode.textContent !== (timer.title || 'Timer')) timer.titleNode.textContent = timer.title || 'Timer';
+  timer.titleNode.hidden = timer.docked;
   timer.clock.hidden = timer.docked || timer.finished;
   timer.status.hidden = timer.docked || !timer.finished;
   timer.extendButtons.forEach(button => { button.hidden = timer.docked || timer.finished; });
@@ -6899,8 +6937,9 @@ function paintTimer(timer, now = Date.now()) {
   if (timer.finished && !timer.status.textContent) {
     timer.status.textContent = timer.nextTitle ? `Jetzt dran: ${timer.nextTitle}` : 'Zeit abgelaufen!';
   }
-  if (!timer.finished) timer.clock.textContent = time;
-  timer.peek.textContent = timer.finished ? (timer.plan ? 'Jetzt dran' : 'Abgelaufen') : time;
+  if (!timer.finished && timer.clock.textContent !== time) timer.clock.textContent = time;
+  const peekText = timer.finished ? (timer.plan ? 'Jetzt dran' : 'Abgelaufen') : time;
+  if (timer.peek.textContent !== peekText) timer.peek.textContent = peekText;
   timer.peek.setAttribute('aria-label', [timer.title, timer.peek.textContent, 'Timer öffnen'].filter(Boolean).join(' · '));
 }
 
@@ -7172,6 +7211,8 @@ function createBakePlanner() {
   const reminder = document.querySelector('#bake-reminder');
   const reminderStatus = document.querySelector('#bake-reminder-status');
   const reminderRecipe = document.querySelector('#bake-reminder-recipe');
+  const reminderPhoto = document.querySelector('#bake-reminder-photo');
+  const reminderTime = document.querySelector('#bake-reminder-time');
   const reminderStep = document.querySelector('#bake-reminder-step');
   const reminderDone = document.querySelector('#bake-reminder-done');
   const reminderMinimize = document.querySelector('#bake-reminder-minimize');
@@ -7249,7 +7290,10 @@ function createBakePlanner() {
     }
   }
 
-  reminderMinimize.addEventListener('click', () => collapseReminder(true));
+  reminderMinimize.addEventListener('click', () => {
+    collapseReminder(true);
+    reminderTab.focus({preventScroll:true});
+  });
   reminderPeek.addEventListener('click', () => {
     if (reminderDocked) openReminder();
   });
@@ -7280,6 +7324,7 @@ function createBakePlanner() {
     const following = preheat ? next : phases.find(row => row !== next && !row.checked);
     return {
       deadline: stepActionTime(activity), title: activity.name, phaseId: activity.id,
+      ringStart: activity.inProgress ? activity.earliest : anchor,
       adjustment: activity.inProgress ? 'duration' : 'start',
       color: colors[group % colors.length], plan: item.plan,
       nextTitle: activity.inProgress ? following?.name || '' : activity.name
@@ -7409,20 +7454,28 @@ function createBakePlanner() {
     reminderPeek.hidden = !reminderDocked;
     reminderTab.hidden = !reminderMinimized;
 
-    const time = timeRange(first, last);
-    const date = new Date(last).toDateString() === new Date(now).toDateString()
-      ? '' : calendar.format(last) + ' · ';
+    // Keep each time next to its date for a start window spanning midnight.
+    const sameDay = new Date(first).toDateString() === new Date(last).toDateString();
+    const today = new Date(last).toDateString() === new Date(now).toDateString();
+    const time = sameDay
+      ? (today ? '' : calendar.format(last) + ' · ') + timeRange(first, last)
+      : [first, last].map(t => calendar.format(t) + ', ' + clock.format(t)).join(' bis ');
     reminder.style.setProperty('--phase-color', colors[row.group % colors.length]);
     reminder.classList.toggle('is-due', due);
     const status = due ? 'Jetzt dran' : 'Als Nächstes';
     reminderStatus.textContent = status;
-    reminderPeek.textContent = status;
-    reminderTab.textContent = status;
-    reminderTab.setAttribute('aria-label', status + ' · Minimierten Backplan-Hinweis öffnen');
-    reminderPeek.setAttribute('aria-label', status + ' · Hinweis öffnen');
-    reminderRecipe.textContent = date + time + ' Uhr · ' + item.recipe.name;
-    reminderStep.textContent = runningPhase ? row.name + ' abschließen' : row.name;
-    reminderDone.textContent = due ? 'Als erledigt abhaken' : 'Vorab abhaken';
+    const step = runningPhase ? row.name + ' abschließen' : row.name;
+    const summary = [status, step, item.recipe.name].join(' · ');
+    reminderPeek.querySelector('.reminder-state').textContent = status;
+    reminderTab.querySelector('.reminder-state').textContent = status;
+    reminderTab.querySelector('.reminder-summary').textContent = step;
+    reminderTab.setAttribute('aria-label', summary + ' · Minimierten Backplan-Hinweis öffnen');
+    reminderPeek.setAttribute('aria-label', summary + ' · Hinweis öffnen');
+    if (reminderPhoto.getAttribute('src') !== item.recipe.pic) reminderPhoto.src = item.recipe.pic;
+    reminderTime.textContent = time + ' Uhr';
+    reminderRecipe.textContent = item.recipe.name;
+    reminderStep.textContent = step;
+    reminderDone.lastElementChild.textContent = due ? 'Als erledigt abhaken' : 'Vorab abhaken';
     if (!due) reminderTimer = setTimeout(updateReminder, Math.min(first - now, 2147483647));
     if (showAlert) {
       expandReminder();
@@ -7771,6 +7824,9 @@ app.addEventListener('change', event => {
 });
 
 if (shoppingChecks.size) reconcileShoppingChecks(collectShoppingNeeds().purchases, true);
+for (const root of [document, timerTemplate.content]) {
+  root.querySelectorAll('[data-panel-icon]').forEach(node => { node.innerHTML = ico(node.dataset.panelIcon); });
+}
 restoreTimers();
 setInterval(tick,500);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

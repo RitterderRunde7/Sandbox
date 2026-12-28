@@ -66,6 +66,9 @@ function newTimer() {
 }
 
 Object.assign(shapes, {
+  Glocke: 'M5.5 10a6.5 6.5 0 0 1 13 0c0 3 1 5 2 6.2.6.7.1 1.8-1 1.8h-15c-1.1 0-1.6-1.1-1-1.8 1-1.2 2-3.2 2-6.2ZM10 21a3.5 3.5 0 0 0 4 0M12 2v1.5',
+  Telefon: 'M7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5v-15A2.5 2.5 0 0 1 7.5 2ZM10 5h4M10 19h4',
+  Aufklappen: 'm4 16 8-8 8 8',
   Menü: 'M4 8h16M4 16h16',
   Unten: 'm4 8 8 8 8-8',
   Oben: 'm4 16 8-8 8 8',
@@ -224,6 +227,38 @@ function frontPage(){
     ${highlights()}${credits()}`;
   connectReel();
   connectMovies();
+  connectFrontMotion();
+}
+
+// Observe the copy and the picture independently. Their positions stay fixed
+// while the heading, caption and buttons appear in quick succession.
+function connectFrontMotion(){
+  if(reducedPanelMotion.matches || !window.IntersectionObserver) return;
+  const targets=app.querySelectorAll(
+    '.campaign:not(:first-child) :is(.campaign-copy,.artwork,.film-toggle),.reel-heading,.reel-track,.reel-controls'
+  );
+  const observer=new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting,boundingClientRect:box} of entries) {
+      if (!isIntersecting && box.top>=0) continue;
+      observer.unobserve(target);
+      target.classList.remove('awaiting-entry');
+      // Jumping back from a recipe should restore an already visible section.
+      if (box.top>window.innerHeight*.18 && !target.matches(':focus-within')) {
+        target.classList.add('entering');
+      }
+    }
+  },{rootMargin:'0px 0px -42px 0px'});
+  targets.forEach(target=>{
+    target.classList.add('awaiting-entry');
+    observer.observe(target);
+  });
+  const stop=()=>{
+    observer.disconnect();
+    targets.forEach(target=>target.classList.remove('awaiting-entry','entering'));
+    reducedPanelMotion.removeEventListener('change',stop);
+  };
+  reducedPanelMotion.addEventListener('change',stop);
+  pageCleanups.push(stop);
 }
 
 // Scroll-snap keeps the picture rail usable by swipe, keyboard or click, without auto-play.

@@ -391,8 +391,8 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 #method img:not(.ico) {border-radius:20px;cursor:zoom-in}
 #method .recipe-note-photo {width:100%;max-height:68vh;object-fit:contain}
 #method :is(.cake-cut,.recipe-note-photo) {margin:24px auto}
-#baking-help-dialog,#timer-duration-dialog {border:0;border-radius:27px;padding:28px}
-#baking-help-dialog button,#timer-duration-dialog button {border-radius:25px;font-weight:500}
+#baking-help-dialog {border:0;border-radius:27px;padding:28px}
+#baking-help-dialog button {border-radius:25px;font-weight:500}
 #baking-help-content {font-size:17px;line-height:1.48;margin:18px 0 24px}
 .others {background:var(--bg);padding:clamp(50px,6vw,90px) 0}
 .others>.frame {margin-bottom:32px}
@@ -481,7 +481,7 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 @media print {
-  #masthead,.sections,.crumbs,.recipe-highlights,.work-art,.task-switch,.signature,.others,#next-panel,#step-nav,#bottom-dock,.hero .hero-art,.step-timer,.film-toggle {display:none!important}
+  #masthead,.sections,.crumbs,.recipe-highlights,.work-art,.task-switch,.signature,.others,#next-panel,#step-nav,#bottom-dock,#timer-overlay,.hero .hero-art,.step-timer,.film-toggle {display:none!important}
   .hero {min-height:0;padding:0}
   .hero-title p {font-size:25px}
   #work,#steps,#work .panel[hidden] {display:block!important;overflow:visible;min-height:0;padding:0}
