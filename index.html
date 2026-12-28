@@ -16,7 +16,7 @@
         document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="studio.css?v=4.4">
+  <link rel="stylesheet" href="studio.css?v=4.5">
   <link rel="stylesheet" href="recipe.css?v=4.3">
   <link rel="preload" href="assets/napoli.webp" as="image" fetchpriority="high">
   <script defer src="studio.js?v=4.3"></script>
@@ -95,7 +95,10 @@
         <circle cx="24" cy="24" r="21.5"/>
         <circle cx="24" cy="24" r="21.5" class="timer-arc" pathLength="100" stroke-dasharray="100" stroke-linecap="round"/>
       </svg>
-      <span data-panel-icon="Timer"></span>
+      <svg class="ico timer-watch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/>
+        <path d="M9.7 .5h4.6M12 .5V4m6.3 2.2 1.9-2.1M12 12l3-3.2"/>
+      </svg>
       <span data-panel-icon="Glocke"></span>
     </div>
     <div class="timer-readout">
