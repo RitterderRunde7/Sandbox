@@ -12,7 +12,6 @@ Object.assign(shapes, {
 });
 const familyNames={Pizza:'Pizzen',Brot:'Brote',Brötchen:'Brötchen',Süßes:'Süßes',Kuchen:'Kuchen',Küche:'Küche',Wissen:'Wissen',Setup:'Setup'};
 const familyLink=c=>({Süßes:'Alles Süße',Küche:'Zur Küche',Wissen:'Zum Wissen',Setup:'Zum Setup'})[c]||'Alle '+familyNames[c];
-const spotlight=d=>editions.find(([, , ,name])=>name===d.name);
 const motion=()=>reducedPanelMotion.matches?'instant':'smooth';
 let pageCleanups=[], shelfIndex=0, activePanel='options';
 function disposeExperience(){
@@ -25,14 +24,15 @@ function observeInView(node,cb,threshold=.2,cleanups=pageCleanups){
   obs.observe(node);
   cleanups.push(()=>obs.disconnect());
 }
-function artwork(art,priority=false,film=true){
-  return `<span class="product"><img src="assets/${art}.webp" width="1706" height="922" alt="" fetchpriority="${priority?'high':'low'}">${art==='kruste'&&film?
+// Only the landing page uses the studio images and the bread film.
+function artwork(art,priority=false){
+  return `<span class="product"><img src="assets/${art}.webp" width="1706" height="922" alt="" fetchpriority="${priority?'high':'low'}">${art==='kruste'?
     '<video muted loop playsinline preload="none" poster="assets/kruste.webp" aria-hidden="true" data-movie="assets/kruste.mp4"></video>':''}</span>`;
 }
 const movieToggle=art=>art==='kruste'?`<button class="film-toggle circle play" aria-label="Brotfilm abspielen">${ico('Play')}</button>`:'';
 function connectMovies(){
-  app.querySelectorAll('video[data-movie]').forEach(video=>{
-    const button=video.closest('.campaign,.hero').querySelector('.film-toggle');
+  app.querySelectorAll('.campaign video[data-movie]').forEach(video=>{
+    const button=video.closest('.campaign').querySelector('.film-toggle');
     let hold=reducedPanelMotion.matches || navigator.connection?.saveData, visible=false;
     const label=()=>{
       button.innerHTML=ico(video.paused?'Play':'Pause');
@@ -121,15 +121,13 @@ function bindDeck(deck,index=0,changed=()=>{},cleanups=pageCleanups){
 function galleryCards(entries,family){
   const items=family?recipeCategories.map((c,n)=> {
     const feature=editions[n], d=data.find(r=>feature?r.name===feature[3]:r.cat===c);
-    return {d,i:data.indexOf(d)};
+    return {d,i:data.indexOf(d),caption:feature?.[2] || (c==='Wissen'?'Rund ums Backen.':'Einkauf und Timer.')};
   }):entries;
-  const cards=items.map(({d,i})=>{
+  const cards=items.map(({d,i,caption},position)=>{
     const c=d.cat, title=family?familyNames[c]:titleParts(d).title;
-    const edition=spotlight(d),art=edition?.[0];
     const goRecipe=`openFeature(${i})`,quantity=matchingRecipes('',c).length;
-    const caption=family?(edition?.[2]|| (c==='Wissen'?'Rund ums Backen.':'Einkauf und Timer.')):shortFacts(d);
-    return `<article class="feature-card ${art||'editorial'}">
-      <div class="feature-copy"><h2>${esc(title)}</h2><p>${esc(caption)}</p>
+    return `<article class="feature-card editorial">
+      <div class="feature-copy"><h2>${esc(title)}</h2><p>${esc(family?caption:shortFacts(d))}</p>
       <div class="campaign-actions">${family?
         `<button type="button" class="pill outline" onclick="${goRecipe}">${d.ing.length?'Zum Rezept':'Lesen'}</button>
          <button type="button" class="pill" onclick="selectFamily('${c}')">${d.ing.length?'Alle '+quantity+' Rezepte':familyLink(c)}</button>`:
@@ -137,7 +135,7 @@ function galleryCards(entries,family){
           <button type="button" class="pill" onclick="${goRecipe}">${d.ing.length?'Zum Rezept':'Lesen'}</button>`}
       </div></div>
       <button type="button" class="feature-image" tabindex="-1" aria-label="${esc(title)} öffnen" onclick="${family?`selectFamily('${c}')`:goRecipe}">
-        ${art?artwork(art,false,false):`<img src="${d.pic}" loading="lazy" alt="">`}
+        <img src="${d.pic}" loading="${Math.abs(position-shelfIndex)<=1?'eager':'lazy'}" alt="">
       </button></article>`;
   });
   return deckMarkup(cards,family?'Kategorien':cat==='Alle'?'Rezepte':cat,'showroom');
@@ -254,7 +252,7 @@ const recipePanels=d=>[
   ['method',d.ing.length?'Anleitung':d.cat==='Wissen'?'Notizen':'Anleitung','Rezepte']
 ];
 function coverMarkup(d,readOnly){
-  const title=esc(titleParts(d).title), art=spotlight(d)?.[0];
+  const title=esc(titleParts(d).title);
   const line=headlines[d.pic.split('/').pop().split('.')[0]];
   const sections=recipePanels(d), [first]=sections[0];
   const direct=key=>`jumpToSection('${key}')`;
@@ -262,13 +260,13 @@ function coverMarkup(d,readOnly){
       <button onclick="closeRecipe()">${ico('Zurück')} Zurück</button>
       <button onclick="go('Rezepte','${d.cat}')">${esc(familyLink(d.cat))} ${ico('Weiter')}</button>
     </nav>
-    <div class="hero ${art||'editorial'}">
+    <div class="hero editorial">
       <div class="hero-title">
         <h1 tabindex="-1">${title}</h1>${line?`<p>${esc(line)}</p>`:''}
       </div>
       <button class="hero-art" aria-label="Originalfoto vergrößern" onclick="showOriginal()">
-        ${art?artwork(art,true):`<img src="${d.pic}" fetchpriority="high" alt="${esc(d.alt||d.name)}">`}
-      </button>${movieToggle(art)}
+        <img src="${d.pic}" fetchpriority="high" alt="${esc(d.alt||d.name)}">
+      </button>
     </div>
     <div class="dock-origin"></div>
     <nav class="sections" aria-label="Im Rezept">
@@ -337,12 +335,11 @@ function recipeHighlights(d){
   </section>`;
 }
 function workStart(d,readOnly){
-  const art=spotlight(d)?.[0];
   if(readOnly)return '<div id="work" class="frame reading-inner" tabindex="-1">';
   return `<div id="work" class="frame" tabindex="-1">
     <div class="work-art">
-      <button class="side-photo ${art||'editorial'}" onclick="showOriginal()" aria-label="Originalfoto ansehen">
-        ${art?artwork(art,false,false):`<img src="${d.pic}" loading="lazy" alt="${esc(d.alt||d.name)}">`}<span class="zoom">${ico('Zoom')}</span>
+      <button class="side-photo editorial" onclick="showOriginal()" aria-label="Originalfoto ansehen">
+        <img src="${d.pic}" loading="lazy" alt="${esc(d.alt||d.name)}"><span class="zoom">${ico('Zoom')}</span>
       </button>
       <h2>${esc(titleParts(d).title)}</h2><p data-live="summary"></p>
     </div>
@@ -856,7 +853,6 @@ function bindDetailView(){
   }
   choosePanel(activePanel,false);
   app.querySelectorAll('.task-switch,.segments,.sizes,.quick-choices').forEach(bindGlider);
-  connectMovies();
   connectScroll();
   if(d.ing.length) designNotes();
   app.querySelector('#method').addEventListener('click',e=>{

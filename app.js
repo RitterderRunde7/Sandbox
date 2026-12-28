@@ -557,7 +557,8 @@ const data=[
       "Vorteig = ASG + Mehl + Wasser ",
       "Vorteig = Sauerteig"
     ],
-    "pic": "assets/anstellgut.jpg",
+    "pic": "assets/anstellgut.webp",
+    "alt": "Aktives Anstellgut im Glas mit einer Markierung für die ursprüngliche Füllhöhe",
     "hint": ""
   },
   {
@@ -598,7 +599,8 @@ const data=[
       "ASG (g) · 20",
       "Salz (g) · 0 · Hauptteig"
     ],
-    "pic": "assets/sauerteig-verhaeltnis.jpg",
+    "pic": "assets/sauerteig-verhaeltnis.webp",
+    "alt": "Eine kleine Schale Sauerteig neben einer größeren Schüssel Mehl",
     "hint": ""
   },
   {
@@ -620,7 +622,8 @@ const data=[
         "alt": "Bei kalter Stückgare wärmeren Teig tendenziell früher formen, weil er beim Abkühlen länger weitergärt."
       }
     },
-    "pic": "assets/sauerteig-guide.jpg",
+    "pic": "assets/sauerteig-guide.webp",
+    "alt": "Anschnitt eines Sauerteigbrots mit offener, unregelmäßiger Krume",
     "hint": ""
   },
   {
@@ -2545,7 +2548,8 @@ const data=[
       "W-Wert (Backstärke): 260-280 ",
       "P/L-Wert (Elastizität): 0,70-0,80 "
     ],
-    "pic": "assets/mehlsorten.jpg",
+    "pic": "assets/mehlsorten.webp",
+    "alt": "Drei offene Papiertüten mit hellem und dunklem Mehl und einer Holzschaufel",
     "hint": "",
     "noteImages": {
       "1": {
@@ -2585,7 +2589,8 @@ const data=[
       "25 Gramm Salz · 1 Esslöffel Wasser entspricht etwa 15 ml",
       "15 Gramm Mehl"
     ],
-    "pic": "assets/notizen.jpg",
+    "pic": "assets/notizen.webp",
+    "alt": "Zwei Teelöffel mit Kakao und Zucker auf einem aufgeschlagenen Notizbuch",
     "hint": ""
   },
   {

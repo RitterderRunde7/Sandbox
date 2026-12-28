@@ -59,21 +59,17 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 .gallery .deck .dots {max-width:65vw;overflow:auto;justify-content:safe center;scrollbar-width:none}
 .gallery .dots::-webkit-scrollbar {display:none}
 .gallery .deck .dots button {flex:none}
-:is(.feature-card,.hero,.side-photo) {--paper:#f3f3f5;--outline:#0066c8;position:relative;background:var(--paper);color:#1d1d1f;overflow:hidden;text-align:center;isolation:isolate}
-:is(.feature-card,.hero,.side-photo):is(.kruste,.basilikum) {--paper:black;--outline:#2997ff;color:#f5f5f7}
-:is(.feature-card,.hero,.side-photo).buns {--paper:#dcf2fa;background:linear-gradient(#c9e8f7, var(--paper) 40%)}
-:is(.feature-card,.hero,.side-photo).waffeln {--paper:#ffecee;background:linear-gradient(#ffdfdf, var(--paper) 40%)}
-.feature-card {display:flex;align-items:center;flex-direction:column;justify-content:space-between;border-radius:32px;min-height:clamp(504px,69svh,700px);padding:clamp(40px,6svh,68px) 0 28px}
+.editorial {--paper:var(--soft);position:relative;background:var(--paper);color:var(--ink);overflow:hidden;text-align:center;isolation:isolate}
+.feature-card {display:flex;align-items:center;flex-direction:column;justify-content:space-between;border-radius:32px;min-height:clamp(504px,69svh,700px);padding:clamp(40px,6svh,68px) 0 0}
 .feature-copy {position:relative;z-index:1;padding-inline:6%}
 .feature-copy p {margin:9px auto 0;letter-spacing:-.024em;font-size:clamp(20px,2.25vw,27px);line-height:1.2;text-wrap:balance}
 .feature-copy .pill {font-size:17px;min-height:44px;padding-inline:21px}
-.feature-image,.hero-art {padding:0;background:transparent;display:block;position:relative;border-radius:0}
-.feature-image {width:min(97%,clamp(590px,80svh,790px));margin:auto 0 0}
-.feature-image img,.hero-art img {width:100%;height:auto}
-.feature-card.editorial {padding-bottom:0}
-.editorial .feature-image {width:100%;margin-top:24px;height:clamp(290px,39svh,480px)}
-.editorial .feature-image img,.editorial .hero-art img,.side-photo.editorial>img {width:100%;height:100%;object-fit:cover}
-.editorial :is(.feature-image,.hero-art)::after {content:"";position:absolute;inset:-1px 0 60%;background:linear-gradient(var(--paper),transparent)}
+.feature-image,.hero-art {padding:0;background:transparent;display:block;position:relative;border-radius:0;width:100%;margin-top:24px;flex:1}
+.feature-image {min-height:clamp(290px,39svh,480px)}
+.feature-image img,.hero-art img,.side-photo>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Keep the small bowl of starter in the crop alongside the flour. */
+img[src="assets/sauerteig-verhaeltnis.webp"] {object-position:25% center}
+:is(.feature-image,.hero-art)::after {content:"";position:absolute;inset:-1px 0 60%;background:linear-gradient(var(--paper),transparent)}
 @media(hover:hover) {
   .categories button:hover img {transform:translateY(-3px) scale(1.05)}
   button.text-btn:hover,.crumbs button:hover {text-decoration:underline}
@@ -83,14 +79,12 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   .family-nav {margin-top:28px;margin-bottom:23px}
   .family-nav .categories button {gap:10px;font-size:13px}
   .mini-art {width:100%;height:52px}
-  .feature-card {min-height:clamp(405px,112vw,560px);padding:34px 0 27px;border-radius:26px}
-  .feature-image {width:min(118%,568px);margin-block:auto}
+  .feature-card {min-height:clamp(405px,112vw,560px);padding:34px 0 0;border-radius:26px}
+  .feature-image {min-height:clamp(228px,63vw,325px)}
   .feature-copy {padding-inline:15px}
   .gallery .feature-copy h2 {font-size:clamp(27px,7.65vw,38px);overflow-wrap:anywhere;hyphens:auto}
   .feature-copy p {font-size:17px;margin-top:6px}
   .feature-copy .pill {min-height:36px;font-size:14px;padding-inline:16px}
-  .editorial .feature-image {height:clamp(228px,63vw,325px);flex:1}
-  .editorial .feature-image img {position:absolute;inset:0}
   .deck .reel-controls {gap:8px;margin-top:22px}
   .deck .reel-controls>.circle:not(.play) {display:none}
   .deck .dots {padding-inline:12px}
@@ -116,13 +110,8 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 .hero-title {padding-inline:6%;max-width:1080px;position:relative;z-index:1;overflow-wrap:anywhere;hyphens:auto}
 .hero h1 {font-size:clamp(22px,2.4vw,32px);font-weight:600;letter-spacing:-.034em}
 .hero-title p,.reading .hero-title h1 {margin:11px 0 0;font-size:clamp(46px,5.55vw,83px);font-weight:600;line-height:1.04;letter-spacing:-.052em;text-wrap:balance}
-.hero-art {width:min(97%,clamp(590px,90svh,955px));margin-block:auto;cursor:zoom-in}
-.hero:not(.editorial) {gap:24px;padding-bottom:24px}
-.hero.editorial {--paper:var(--soft);color:var(--ink)}
-.hero.editorial .hero-art {width:100%;margin-top:24px;flex:1;min-height:clamp(315px,45svh,550px)}
-.hero.editorial img {position:absolute;inset:0;object-position:center 50%}
-.hero.editorial .hero-art::after {bottom:55%}
-.hero .film-toggle {top:auto;bottom:18px}
+.hero-art {min-height:clamp(315px,45svh,550px);cursor:zoom-in}
+.hero-art::after {bottom:55%}
 .detail .sections {position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:transparent;pointer-events:none;height:76px;margin-bottom:-76px}
 .section-bar {--outline:var(--accent);height:76px;display:flex;gap:14px;align-items:center;width:100%;padding-inline:max(6.25%,(100% - var(--measure))/2);margin:0 auto;pointer-events:auto;background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:saturate(170%) blur(25px);backdrop-filter:saturate(170%) blur(25px);transition:width .42s var(--ease),height .45s var(--ease),border-radius .42s var(--ease),padding .42s var(--ease),transform .42s var(--ease),box-shadow .3s}
 .sections.pinned .section-bar {height:56px;width:min(96%,1050px);border-radius:29px;transform:translateY(7px);padding-inline:17px 12px;box-shadow:0 2px 14px #0001,inset 0 0 0 1px var(--border)}
@@ -189,11 +178,7 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   .hero h1 {font-size:clamp(18px,5.1vw,25px)}
   .hero-title {padding-inline:5%}
   .hero-title p,.reading .hero-title h1 {font-size:clamp(40px,10.8vw,58px);letter-spacing:-.048em;line-height:1.055}
-  .hero:not(.editorial){padding-bottom:clamp(20px,4.5vh,50px)}
-  .hero-art {width:min(130%,670px)}
-  .hero .product::after {inset:-1px 0}
-  .hero.editorial .hero-art {min-height:285px}
-  .hero .film-toggle {width:29px;height:29px;bottom:12px;right:12px}
+  .hero-art {min-height:285px}
   .section-bar {padding-inline:5%;gap:8px}
   .sections.pinned .section-bar {height:53px;padding:0 11px 0 13px;width:96%}
   .sections .return {width:22px;margin-left:-5px}
@@ -233,7 +218,6 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 #work.reading-inner {display:block;max-width:780px;padding-top:165px}
 .work-art {position:sticky;top:calc(var(--local-top) + 60px);text-align:center;align-self:start}
 .side-photo {width:100%;height:clamp(250px,33vw,445px);display:grid;place-items:center;border-radius:32px;padding:0;cursor:zoom-in}
-.side-photo.editorial>img {position:absolute;inset:0}
 .work-art h2 {font-size:clamp(24px,2.4vw,36px);margin-top:28px}
 .work-art p {font-size:18px;line-height:1.35;color:var(--muted);max-width:85%;margin:12px auto;text-wrap:balance}
 .task-switch {display:flex;align-items:stretch;justify-content:space-between;margin-bottom:42px;padding:5px;border-radius:48px;background:var(--soft)}
@@ -465,14 +449,12 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 
 @media (prefers-reduced-motion:no-preference) {
   @keyframes lift-in {from {transform:translateY(25px);opacity:0}to{transform:none;opacity:1}}
-  @keyframes product-in {from {transform:translateY(30px) scale(.87);opacity:.2}to{transform:none;opacity:1}}
   @keyframes photo-in {from {transform:scale(1.09)}to{transform:scale(1)}}
   @keyframes unfold {from {transform:scale(.87) rotate(-8deg);opacity:.2}to {transform:none;opacity:1}}
   .arrived,.hero-title,.discovery-title,.family-nav,.showroom {animation:lift-in .68s var(--ease) backwards}
   .family-nav,.story-deck.arrived {animation-delay:.06s}
   .showroom {animation-delay:.12s}
-  .hero:not(.editorial) .hero-art,.feature-card.here .product {animation:product-in 1.08s var(--ease) both}
-  .story.here img,.hero.editorial .hero-art img {animation:photo-in 1.5s var(--ease) both}
+  .story.here img,.hero-art img {animation:photo-in 1.5s var(--ease) both}
   .story.here :is(.dimension,.clock-face) {animation:unfold .9s var(--ease) both}
   .other.arrived:nth-child(2) {animation-delay:.075s}
   .other.arrived:nth-child(3) {animation-delay:.15s}
@@ -489,8 +471,6 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   #work .panel {margin:36px 0}
 }
 
-/* Keep the whole product in view on portrait screens. */
-.side-photo .product img {width:100%;height:auto}
 .detail .sections {backdrop-filter:none;-webkit-backdrop-filter:none}
 .section-bar {position:relative}
 .section-bar .save-recipe .ico {display:none}
@@ -502,9 +482,6 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 #method .flour-tips .note:not(.note-topic) {font-size:16px;margin:9px 0}
 .scale-face strong {font-size:min(clamp(45px,8.5svh,85px),calc(235px / var(--digits,3)))}
 @media(max-width:720px) {
-  .hero:not(.editorial) .hero-art {width:min(108%,630px)}
-  .hero:not(.editorial) {min-height:clamp(395px, min(72svh,136vw),570px);padding-top:clamp(36px,6.6svh,64px)}
-  .feature-card:not(.editorial) .feature-image {width:104%}
   #work {scroll-margin-top:calc(30px + env(safe-area-inset-top,0px))}
   .scale-face strong {font-size:min(14vw,calc(176px / var(--digits,3)))}
   .scale-face span {font-size:13px}
