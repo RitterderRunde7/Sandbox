@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 242">
+ <defs><linearGradient id="paper" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff5e3"/><stop offset="1" stop-color="#ead7bd"/></linearGradient></defs>
+ <rect width="480" height="242" rx="18" fill="#f3e5cf"/><path d="M22 62h436" stroke="#b89070"/>
+ <text x="24" y="46" font-family="Georgia,serif" font-size="24" fill="#433029">Puddingpulver kalt anrühren</text>
+ <g stroke="#65483a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M60 140h76v69H69q-9-24-9-69Z" fill="#faf6e9"/><path d="M60 140l15-22h60v22m-56-22v-33h47v33" fill="#eee7db"/>
+ <path d="M174 151h247q-20 62-86 66h-75q-61-4-86-66Z" fill="#af767c"/>
+ <ellipse cx="298" cy="151" rx="124" ry="20" fill="#fff0bd"/>
+ <path d="M302 142l63-56q8-5 12 1t-2 12l-66 53" fill="#b3835b"/>
+ <path d="M266 155q12-19 41-13q5 10 0 15q-24 13-41-2Z" fill="#ecd49c"/>
+ <path d="M154 137q19-19 39-12m-5-8l7 8-10 5" fill="none"/></g></svg>

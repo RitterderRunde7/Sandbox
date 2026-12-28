@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 242">
+ <defs><linearGradient id="paper" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff5e3"/><stop offset="1" stop-color="#ead7bd"/></linearGradient></defs>
+ <rect width="480" height="242" rx="18" fill="#f3e5cf"/><path d="M22 62h436" stroke="#b89070"/>
+ <text x="24" y="46" font-family="Georgia,serif" font-size="24" fill="#433029">Teig bis an den Rand</text>
+ <g stroke="#65483a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M72 100v99h285v-99" fill="none" stroke="#8b5260" stroke-width="9"/>
+ <path d="M78 127h18v50h237v-50h18v66H78Z" fill="#deb17d"/>
+ <path d="M104 185h220m-237-49v37m256-37v37" stroke="#a56f48" stroke-dasharray="2 7"/>
+ <path d="M376 127v54m-5-54h10m-10 54h10" stroke="#6b4d40"/>
+ <text x="389" y="160" fill="#433029" stroke="none" font-family="sans-serif" font-size="16">4 cm</text></g></svg>
