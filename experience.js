@@ -253,7 +253,7 @@ function coverMarkup(d,readOnly){
           <span class="mini-title">${title}</span>${ico('Unten')}
         </button>
         <div id="chapter-links">
-          <button onclick="closeChapters();window.scrollTo({top:0,behavior:motion()})">Überblick</button>
+          <button onclick="backToOverview()">Überblick</button>
           ${sections.map(([key,label])=>`<button data-jump="${key}" onclick="${direct(key)}">${label}</button>`).join('')}
           <button class="aux" onclick="go('Merkliste')">Merkliste</button>
           <button class="aux" onclick="go('Backplan')">Backplan</button>
@@ -262,10 +262,15 @@ function coverMarkup(d,readOnly){
         ${readOnly?'':`<button class="pill outline save-recipe" onclick="saveRecipe()" aria-label="Merken" aria-describedby="saveHint">${ico('Merkliste')}<span>Merken</span></button>
           <span class="sr" id="saveHint">Speichert das Rezept mit deinen aktuellen Mengen und Einstellungen in der Merkliste.</span>
           <span class="sr" id="saveFeedback" role="status"></span>`}
-        <button class="pill advance" onclick="${direct(first)}">${readOnly?'Lesen':'Anpassen'}</button>
+        <button class="pill advance" data-to="${first}" onclick="jumpToSection(this.dataset.to)">${readOnly?'Lesen':'Anpassen'}</button>
       </div>
     </nav>
     ${readOnly?'':recipeHighlights(d)}`;
+}
+function backToOverview(){
+  closeChapters();
+  window.scrollTo({top:0,behavior:motion()});
+
 }
 function toggleChapters(){
   const button=app.querySelector('.disclose');
@@ -360,8 +365,9 @@ function choosePanel(key,animate=true){
 }
 function jumpToSection(id,animate=true){
   closeChapters();
-  choosePanel(id,animate);
   const work=app.querySelector('#work');
+  work.dataset.started='yes';
+  choosePanel(id,animate);
   work.scrollIntoView({block:'start',behavior:animate?motion():'instant'});
   if(!work.querySelector('.task-switch')?.contains(document.activeElement))document.getElementById(activePanel).focus({preventScroll:true});
   writeRecipeHistory();
@@ -372,17 +378,21 @@ function updateBar(){
   const pinned=app.querySelector('.dock-origin').getBoundingClientRect().top<=12;
   bar.classList.toggle('pinned',pinned);
   if(!data[idx].ing.length) return;
-  const within=app.querySelector('#work').getBoundingClientRect().top<140;
+  const work=app.querySelector('#work');
+  // Keep the intended next step stable while the viewport scrolls or a control receives focus.
+  if(work.getBoundingClientRect().top<180)work.dataset.started='yes';
+  const within=work.dataset.started==='yes';
   const next=within?({options:'supply',supply:data[idx].steps.length?'route':'method',route:'method',method:'options'})[activePanel]:'options';
   const b=bar.querySelector('.advance');
   if(b.dataset.to===next)return;
   b.dataset.to=next;
   b.textContent=recipePanels(data[idx]).find(([id])=>id===next)[1];
-  b.onclick=()=>jumpToSection(next);
+
 }
 function connectScroll(){
   let queued=false;
   const schedule=()=>{
+    if(window.scrollY<=1)app.querySelector('#work')?.removeAttribute('data-started');
     if(queued)return;
     queued=true;
     requestAnimationFrame(()=>{queued=false;if(idx>=0)updateBar()});
