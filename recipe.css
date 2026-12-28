@@ -26,32 +26,39 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 .deck .dots {padding-inline:13px}
 
 /* Browse in the original category order, then by recipe within a family. */
-.gallery .collection {background:var(--bg)}
-.discovery {background:var(--surface);padding-bottom:clamp(48px,6vw,80px)}
+.gallery .collection {background:var(--surface);padding-bottom:clamp(48px,6vw,80px)}
 .discovery-title,.others>.frame,.title-line {display:flex;align-items:center;justify-content:space-between;gap:12px}
 .discovery-title {padding-top:clamp(48px,6vw,85px)}
 .discovery-title h1 {font-size:clamp(44px,6.45vw,82px);font-weight:600;letter-spacing:-.05em}
-.family-nav {position:relative;margin:clamp(34px,4vw,60px) auto clamp(35px,4.4vw,62px)}
-.family-nav .categories {position:relative;height:auto;padding:3px 4px;justify-content:space-between;align-items:stretch;gap:clamp(14px,2.4vw,35px);background:none;scroll-snap-type:x proximity}
-.categories button {justify-content:flex-end;align-items:center;font-size:14px;min-width:82px;gap:13px;scroll-snap-align:start}
+.family-nav {
+  --slots:8;--arrow:clamp(34px,10vw,46px);--gap:clamp(6px,1.8vw,22px);
+  width:100%;max-width:calc(var(--frame) + 2 * var(--arrow));padding-inline:var(--arrow);
+  position:relative;margin:clamp(30px,3.8vw,52px) auto clamp(26px,3.2vw,42px)
+}
+.family-nav .categories {
+  position:relative;padding:6px 0 3px;justify-content:flex-start;align-items:stretch;
+  gap:var(--gap);background:none;scroll-snap-type:x mandatory
+}
+.family-nav .categories button {
+  flex:0 0 calc((100% + var(--gap)) / var(--slots) - var(--gap));min-width:0;
+  justify-content:flex-end;align-items:center;font-size:14px;gap:13px;scroll-snap-align:start
+}
+@media(max-width:959px){.family-nav {--slots:7}}
+@media(max-width:834px){.family-nav {--slots:6}}
+@media(max-width:719px){.family-nav {--slots:5}}
+@media(max-width:579px){.family-nav {--slots:4}}
+@media(max-width:464px){.family-nav {--slots:3}}
 .categories button[aria-pressed=true] {font-weight:600}
 .mini-art {width:100px;height:56px;display:block;object-fit:contain;transition:transform .35s var(--ease)}
-.mini-art.square {width:61px;height:55px;object-fit:cover;border-radius:13px}
-.mini-art.napoli {clip-path:polygon(7% 55%,9% 36%,15% 23%,30% 14%,55% 11%,66% 20%,82% 1%,92% 6%,95% 27%,74% 44%,86% 44%,83% 65%,70% 82%,49% 89%,22% 81%,12% 73%)}
-.mini-art.kruste {clip-path:polygon(6% 60%,9% 43%,17% 26%,28% 17%,38% 10%,43% 17%,55% 5%,65% 6%,80% 16%,90% 39%,92% 66%,89% 84%,82% 91%,71% 88%,58% 77%,37% 86%,17% 85%,8% 77%)}
-.mini-art.buns {clip-path:polygon(10% 66%,15% 50%,27% 44%,33% 21%,44% 7%,53% 4%,62% 9%,67% 26%,66% 37%,77% 41%,86% 56%,89% 77%,83% 89%,53% 91%,48% 84%,41% 90%,16% 90%)}
-.mini-art.waffeln {clip-path:polygon(3% 30%,19% 0,42% 16%,61% 0,68% 7%,78% 39%,94% 48%,97% 73%,79% 81%,69% 71%,49% 85%,30% 76%,28% 52%,21% 53%)}
-.mini-art.erdbeere {clip-path:polygon(9% 89%,11% 72%,43% 6%,58% 9%,81% 30%,80% 48%,87% 38%,96% 55%,94% 78%,78% 91%,65% 77%)}
-.mini-art.basilikum {clip-path:polygon(12% 41%,20% 27%,30% 16%,42% 13%,43% 4%,68% 10%,79% 26%,80% 52%,91% 68%,93% 82%,78% 88%,66% 94%,31% 86%,18% 74%)}
-.family-nav>button {position:absolute;top:0;width:36px;height:100%;background:var(--surface);border-radius:0;z-index:1;display:grid;place-items:center;transition:opacity .25s;padding:0}
+.family-nav>button {position:absolute;top:0;width:var(--arrow);height:100%;background:none;display:grid;place-items:center;transition:opacity .25s;padding:0}
 .family-nav>button:disabled {pointer-events:none;opacity:0}
-.rail-next {right:-10px;box-shadow:-14px 0 16px -16px #8887}
-.rail-back {left:-10px;box-shadow:14px 0 16px -16px #8887}
+.rail-next {right:0}
+.rail-back {left:0}
 .family-nav>button .ico {height:18px;width:18px;stroke-width:1.9}
-.gallery .collection-top h2 {font-size:clamp(32px,3.55vw,48px)}
-.results {scroll-margin-top:var(--top)}
-.gallery .find input.home-search {background:var(--surface)}
-.gallery .switch {background:var(--well)}
+.gallery .switch {background:var(--soft)}
+.gallery .deck .dots {max-width:65vw;overflow:auto;justify-content:safe center;scrollbar-width:none}
+.gallery .dots::-webkit-scrollbar {display:none}
+.gallery .deck .dots button {flex:none}
 :is(.feature-card,.hero,.side-photo) {--paper:#f3f3f5;--outline:#0066c8;position:relative;background:var(--paper);color:#1d1d1f;overflow:hidden;text-align:center;isolation:isolate}
 :is(.feature-card,.hero,.side-photo):is(.kruste,.basilikum) {--paper:black;--outline:#2997ff;color:#f5f5f7}
 :is(.feature-card,.hero,.side-photo).buns {--paper:#dcf2fa;background:linear-gradient(#c9e8f7, var(--paper) 40%)}
@@ -73,12 +80,9 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   .deck button.circle:hover,.other-controls button:hover {background:color-mix(in srgb,var(--well) 88%,var(--ink))}
 }
 @media(max-width:720px){
-  .family-nav {margin-top:37px;margin-bottom:37px}
-  .family-nav .categories {gap:clamp(12px,4vw,26px);padding-inline:0 24px}
-  .categories button {min-width:clamp(76px,22vw,99px);gap:10px;font-size:13px}
-  .mini-art {width:clamp(76px,22vw,99px);height:52px}
-  .mini-art.square {height:48px;width:53px}
-  .gallery .collection-top h2 {font-size:29px}
+  .family-nav {margin-top:28px;margin-bottom:23px}
+  .family-nav .categories button {gap:10px;font-size:13px}
+  .mini-art {width:100%;height:52px}
   .feature-card {min-height:clamp(405px,112vw,560px);padding:34px 0 27px;border-radius:26px}
   .feature-image {width:min(118%,568px);margin-block:auto}
   .feature-copy {padding-inline:15px}
@@ -94,7 +98,7 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   .deck .play,.deck .dots {height:44px}
   .deck .play {width:44px}
   .deck .rail {gap:16px}
-  .discovery-title {padding-top:42px}
+  .discovery-title {padding-top:32px}
   button.text-btn {font-size:16px}
 }
 @media(max-width:365px) {
@@ -415,6 +419,50 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   .others>.frame {margin-bottom:19px}
   #route .biga {padding-inline:15px}
 }
+/* Keep the thumb behind the native buttons, including their focus rings. */
+.glider {
+  position:relative; isolation:isolate; --thumb-color:var(--surface);
+  --selected:var(--accent);--idle:var(--ink);--thumb-radius:100px;
+}
+.glider,.glider>button {
+  touch-action:pan-y pinch-zoom;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.glider.stacked,.glider.stacked>button {touch-action:pan-x pinch-zoom;--thumb-radius:19px}
+.glider.has-choice::before {
+  content:"";pointer-events:none;position:absolute;inset:0 auto auto 0;z-index:-1;
+  background:var(--thumb-color);border-radius:var(--thumb-radius);
+  box-shadow:0 1px 3px #0001,0 3px 9px #0000000d;
+  transform:translate3d(var(--thumb-x),var(--thumb-y),0);
+  width:var(--thumb-w);height:var(--thumb-h);
+  transition:transform .35s var(--ease),width .35s var(--ease),height .35s var(--ease),box-shadow .22s;
+}
+.glider.dragging::before {
+  transition:box-shadow .17s;box-shadow:0 2px 6px #0001,0 6px 15px #0002;
+}
+.glider.switch {--idle:var(--muted);--selected:var(--ink)}
+.glider.task-switch {--idle:var(--muted)}
+:is(.detail,.gallery) .glider>button[aria-pressed] {
+  background:transparent;box-shadow:none;transform:none;
+  transition:color .19s; color:var(--idle);
+}
+:is(.detail,.gallery) .glider:not(.dragging)>button[aria-pressed=true],
+:is(.detail,.gallery) .glider.dragging>button.preview {color:var(--selected)}
+.glider.dragging>button {cursor:grabbing}
+.glider.stacked.dragging button svg {visibility:hidden}
+.glider.stacked.dragging button.preview svg {visibility:visible}
+
+/* Discrete size presets retain a visible hit area when the weight is custom. */
+.glider.sizes {--thumb-radius:22px}
+.glider:is(.sizes,.quick-choices) {--thumb-color:var(--tint)}
+.glider:is(.sizes,.quick-choices)::before {box-shadow:inset 0 0 0 2px var(--accent)}
+.glider:is(.sizes,.quick-choices)>button {position:relative}
+.glider:is(.sizes,.quick-choices)>button::before {
+  content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;background:var(--soft);
+}
+.options .glider.sizes>button[aria-pressed] small {color:inherit}
+
+
 @media (prefers-reduced-motion:no-preference) {
   @keyframes lift-in {from {transform:translateY(25px);opacity:0}to{transform:none;opacity:1}}
   @keyframes product-in {from {transform:translateY(30px) scale(.87);opacity:.2}to{transform:none;opacity:1}}
@@ -428,8 +476,6 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
   .story.here :is(.dimension,.clock-face) {animation:unfold .9s var(--ease) both}
   .other.arrived:nth-child(2) {animation-delay:.075s}
   .other.arrived:nth-child(3) {animation-delay:.15s}
-  .segments button[aria-pressed=true],.task-switch button[aria-pressed=true] {animation:select .28s var(--ease)}
-  @keyframes select {from {transform:scale(.96);opacity:.64}}
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}

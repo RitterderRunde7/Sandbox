@@ -2403,7 +2403,8 @@ const data=[
       "Anschließend das Blech in den vorgeheizten Ofen schieben, mittlere Schiene, 200°C Ober- und Unterhitze für ca. 16 Minuten (abhängig von der Art des Gemüses!)",
       "Fertig. Wünsche euch viel Spaß beim Nachmachen und guten Appetit Freunde!❤️"
     ],
-    "pic": "assets/antipasti.jpg",
+    "pic": "assets/antipasti.webp",
+    "alt": "Marinierte Auberginen, Zucchini, Paprika, Karotten und Pilze aus dem Ofen",
     "hint": ""
   },
   {
@@ -2492,7 +2493,8 @@ const data=[
       "Jetzt die Udon und deine gewählte Sauce dazugeben und alles bei mittlerer bis hoher Hitze durchschwenken, bis es gleichmäßig heiß ist. Wenn die Sauce zu dick ist, hilft ein kleiner Schluck Wasser. Erst probieren, dann bei Bedarf mit Salz, Honig oder Zucker nachjustieren.",
       "Das Fleisch zum Schluss wieder unterheben. Lauchzwiebeln und Koriander kommen oben drauf. Wer noch etwas Sojasauce mag, gibt sie direkt am Tisch dazu."
     ],
-    "pic": "assets/udon.jpg",
+    "pic": "assets/udon.webp",
+    "alt": "Gebratene Udon mit Pak Choi, Karotten, Lauchzwiebeln und frischem Koriander",
     "hint": "",
     "udon": true
   },
@@ -2720,7 +2722,14 @@ const data=[
       "Die stückigen Tomaten samt Flüssigkeit dazugeben und das Gemüsebrühepulver einrühren. Offen etwa 10 bis 15 Minuten sanft köcheln lassen, bis die Paprika bissfest und die Sauce sämig ist. Das Hack vollständig durchgaren. Beim Prüfen mit dem Thermometer sind mindestens 70 °C für 2 Minuten der Richtwert.",
       "Dann die Schupfnudeln wieder in die Pfanne geben und kurz heiß werden lassen. Erst ganz am Ende mit Salz abschmecken, weil das Brühepulver schon Salz mitbringt."
     ],
-    "pic": "assets/paprika-hackpfanne.jpg",
+    "pic": "assets/paprika-hackpfanne.webp",
+    "alt": "Goldbraune Schupfnudeln in einer Paprika-Hackpfanne mit Tomaten",
+    "stepPhotos": {
+      "0": {
+        "src": "assets/schupfnudeln.webp",
+        "alt": "Schupfnudeln mit goldbraunen Bratflächen, bevor sie aus der Pfanne kommen"
+      }
+    },
     "originalSelection": 2100
   },
   {
@@ -4340,13 +4349,14 @@ function setCakeWeight(value) {
 // This build keeps browser storage separate from the other Pages projects.
 let cat='Alle',q='',idx=-1,qty=1,weight=1,bigaTemp=22,bigaTarget='',yeast='fresh',hydration='Original Rezept',oilChoice='Original Rezept',checks=new Set();const app=document.querySelector('#app');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
 let mode='Start';
-function go(nextMode, category, term='') {
+function go(nextMode, category, term='', view=term.trim() ? preferredLayout() : 'cards') {
   closeFlyouts();
   const nextCategory = category || (nextMode==='Tipps' ? 'Wissen' : 'Alle');
   const moved = idx>=0 || nextMode!==mode || nextCategory!==cat || term!==q;
   if (moved) writeRecipeHistory();
   if (nextMode==='Backplan') bakePlanner.hintCollapsedReminder();
   shelfIndex=0;
+  galleryView=view;
   mode=nextMode;
   cat=nextCategory;
   q=term;
@@ -5339,7 +5349,7 @@ function animateRecipeScenes(grid, hero, returning) {
 
 function writeRecipeHistory(push = false) {
   const state = {
-    design: 4, mode, cat, q, feature, shelf: shelfIndex, panel: activePanel, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
+    design: 4, mode, cat, q, feature, shelf: shelfIndex, view: galleryView, panel: activePanel, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
     settings: idx >= 0 ? currentRecipeSettings() : null,
     saved: idx >= 0 && openSavedEntry ? JSON.stringify(openSavedEntry.settings ?? null) : null
   };
@@ -5381,6 +5391,7 @@ function restoreRecipeHistory(state) {
     cat === state.cat && q === state.q && app.querySelector('#tiles');
   feature = state.feature ?? 0;
   shelfIndex = state.shelf ?? 0;
+  galleryView = state.view ?? (state.q || state.origin ? preferredLayout() : 'cards');
   mode = state.mode;
   cat = state.cat;
   q = state.q;

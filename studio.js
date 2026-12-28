@@ -187,14 +187,15 @@ const editions = [
   ['basilikum','Pesto','Ein bisschen Genua für zu Hause.','Basilikum-Pesto Genovese Style','Zur Küche']
 ];
 let feature = 0;
-let listLayout = readPreference('layout') === 'list';
+const preferredLayout = () => readPreference('layout') === 'list' ? 'list' : 'grid';
+let galleryView = 'cards';
 function openFeature(id) {
   openRecipe(id, undefined, null, true, true);
 }
 function credits() {
   return `<footer class="signature"><div class="frame"><div class="signature-top">
-    <strong>Pizza, Brot &amp; mehr</strong><span>by John</span>
-    <button onclick="window.scrollTo({top:0,behavior:reducedPanelMotion.matches?'instant':'smooth'})">Nach oben ${ico('Oben')}</button>
+    <div class="signature-name"><strong>Pizza, Brot &amp; mehr</strong><span>by John</span></div>
+    <button aria-label="Nach oben" onclick="window.scrollTo({top:0,behavior:reducedPanelMotion.matches?'instant':'smooth'})"><span>Nach oben</span> ${ico('Oben')}</button>
     </div><nav aria-label="Weitere Bereiche">${['Rezepte','Merkliste','Einkaufsliste','Backplan','Tipps','Setup'].map(s=>navButton(s)).join('')}
     <button onclick="newTimer()">Timer</button></nav></div></footer>`;
 }
@@ -310,26 +311,24 @@ function home(){
 }
 function updateSearch(input){
   q=input.value;
-  tiles();
+  shelfIndex=0;
+  if(q.trim()&&galleryView==='cards')galleryView=preferredLayout();
+  renderCollection();
   writeRecipeHistory();
 }
-function changeLayout(list) {
-  listLayout=list;
-  setPreference('layout',list?'list':'grid');
-  app.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===list)));
-  app.querySelector('#tiles').classList.toggle('as-list',list);
+function changeLayout(view) {
+  if(view===galleryView)return;
+  galleryView=view;
+  if(view!=='cards')setPreference('layout',view);
+  renderCollection();
+  writeRecipeHistory();
 }
 function clearFilters() {
-  q='';
-  go('Rezepte','Alle');
+  go('Rezepte','Alle','',preferredLayout());
 }
-function tiles(){
+function tiles(entries){
   const target=document.querySelector('#tiles');
-  const entries = matchingRecipes(q,cat);
-  document.querySelector('#gallery-title').textContent=cat==='Alle'?(q.trim()?'Suchergebnisse':'Alle Rezepte'):cat==='Wissen'?'Tipps & Wissen':cat;
-
-  target.classList.toggle('as-list',listLayout);
-  app.querySelector('#match-count').textContent=entries.length+' Treffer';
+  target.classList.toggle('as-list',galleryView==='list');
   target.innerHTML=entries.map(({d,i},position)=>{
     const {title} = titleParts(d);
     const saved=savedRecipes.some(entry=>d.name===entry.name);
@@ -340,7 +339,7 @@ function tiles(){
       <button type="button" class="tile-open" onclick="openRecipe(${i})" aria-label="${esc(d.name)}">
         <span class="thumb"><img src="${d.pic}" loading="${position<4?'eager':'lazy'}" decoding="async" alt="${esc(d.alt||'')}"></span>
         <span class="label">
-          <span class="tile-cat">${esc(d.cat)}</span><strong>${esc(title)}</strong>
+          ${cat==='Alle'?`<span class="tile-cat">${esc(d.cat)}</span>`:''}<strong>${esc(title)}</strong>
           <span class="facts">${meta(d)}</span>
         </span>
       </button>${bookmark}
@@ -373,7 +372,7 @@ function bookmarkMenu(i) {
   modal.querySelector('[data-save-default]').onclick=()=>{
     const result = saveVariant(i,settings);
     modal.close();
-    app.querySelector(`[data-recipe-index="${i}"] .quick`).dataset.saved='true';
+    app.querySelector(`[data-recipe-index="${i}"] .quick`)?.setAttribute('data-saved','true');
     notifyUser(result);
   };
   modal.showModal();

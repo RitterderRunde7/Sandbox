@@ -1,6 +1,8 @@
 // Recipe browsing and cooking views. All calculations and saved settings stay in app.js.
 'use strict';
 Object.assign(shapes, {
+  Oben:'M5 11l7-7 7 7M12 4v16',
+  Karten:'M7 3.5h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1ZM2 6.5v11m20-11v11',
   Plus:'M5 12h14M12 5v14', Minus:'M5 12h14', Stift:'M14 5l5 5M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Z',
   Foto:'M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
   Rezept:'M5 3.5h14V21l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 4h6',
@@ -17,11 +19,11 @@ function disposeExperience(){
   pageCleanups.splice(0).forEach(stop=>stop());
   document.querySelector('#choices')?.close?.();
 }
-function observeInView(node,cb,threshold=.2){
+function observeInView(node,cb,threshold=.2,cleanups=pageCleanups){
   if (!window.IntersectionObserver) { cb(true);return; }
   const obs = new IntersectionObserver(([entry])=>cb(entry.isIntersecting&&entry.intersectionRatio>=threshold),{threshold});
   obs.observe(node);
-  pageCleanups.push(()=>obs.disconnect());
+  cleanups.push(()=>obs.disconnect());
 }
 function artwork(art,priority=false,film=true){
   return `<span class="product"><img src="assets/${art}.webp" width="1706" height="922" alt="" fetchpriority="${priority?'high':'low'}">${art==='kruste'&&film?
@@ -62,7 +64,7 @@ function deckMarkup(items,name,kind){
       <button class="circle play" aria-label="Diashow starten">${ico('Play')}</button>
     </div>`:''}</div>`;
 }
-function bindDeck(deck,index=0,changed=()=>{}){
+function bindDeck(deck,index=0,changed=()=>{},cleanups=pageCleanups){
   if (!deck) return;
   const rail=deck.querySelector('.rail'), slides=[...rail.children],dots=[...deck.querySelectorAll('.dots button')];
   let current=Math.min(index,slides.length-1),auto=0,visible=false,playing=false;
@@ -71,6 +73,10 @@ function bindDeck(deck,index=0,changed=()=>{}){
     current=i;
     dots.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
     slides.forEach((s,j)=>s.classList.toggle('here',j===i));
+    if(dots.length>9){
+      const bar=dots[i].parentElement;
+      bar.scrollLeft=dots[i].offsetLeft-bar.offsetLeft-(bar.clientWidth-dots[i].offsetWidth)/2;
+    }
     changed(i);
   };
   if(slides.length<2){if(slides.length)mark(0);return}
@@ -88,7 +94,7 @@ function bindDeck(deck,index=0,changed=()=>{}){
     button.setAttribute('aria-label',playing?'Diashow anhalten':'Diashow starten');
   };
   const sync=()=>play(playing);
-  observeInView(rail,v=>{visible=v;sync()});
+  observeInView(rail,v=>{visible=v;sync()},.2,cleanups);
   button.onclick=()=>play(!playing);
   const choose=i=>{play(false);move(i)};
   deck.querySelector('.prev').onclick=()=>choose(current-1);
@@ -110,14 +116,13 @@ function bindDeck(deck,index=0,changed=()=>{}){
   const resize=()=>{if(w!==rail.clientWidth){w=rail.clientWidth;align()}};
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('resize',resize);
-  pageCleanups.push(()=>{clearInterval(auto);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',sync)});
+  cleanups.push(()=>{clearInterval(auto);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',sync)});
 }
-function showCollection(){
-  const family=cat==='Alle', searchOnly=!!q.trim();
+function galleryCards(entries,family){
   const items=family?recipeCategories.map((c,n)=> {
     const feature=editions[n], d=data.find(r=>feature?r.name===feature[3]:r.cat===c);
     return {d,i:data.indexOf(d)};
-  }):matchingRecipes('',cat);
+  }):entries;
   const cards=items.map(({d,i})=>{
     const c=d.cat, title=family?familyNames[c]:titleParts(d).title;
     const edition=spotlight(d),art=edition?.[0];
@@ -135,49 +140,39 @@ function showCollection(){
         ${art?artwork(art,false,false):`<img src="${d.pic}" loading="lazy" alt="">`}
       </button></article>`;
   });
+  return deckMarkup(cards,family?'Kategorien':cat==='Alle'?'Rezepte':cat,'showroom');
+}
+function showCollection(){
+  const thumbnails=[...editions.map(e=>e[0]),'wissen','setup'];
   app.className='gallery';
-  app.innerHTML=`<section class="collection" aria-labelledby="gallery-title">
-    ${searchOnly?'':`<div class="discovery">
-      <div class="frame discovery-title"><h1>Rezepte</h1>
+  app.innerHTML=`<section class="collection discovery" aria-labelledby="gallery-title">
+      <div class="frame discovery-title"><h1 id="gallery-title">Rezepte</h1>
         <button class="text-btn" onclick="allEntries()">Alle ${matchingRecipes('').length} ${ico('Weiter')}</button>
       </div>
       <div class="family-nav frame">
         <button class="rail-back" aria-label="Vorherige Kategorien">${ico('Zurück')}</button>
         <nav class="categories" aria-label="Kategorien">
           ${recipeCategories.map((c,n)=>`<button type="button" aria-pressed="${c===cat}" onclick="selectFamily('${c}')">
-            ${editions[n]?`<img class="mini-art ${editions[n][0]}" src="assets/${editions[n][0]}.webp" alt="">`:`<img class="mini-art square" src="${data.find(d=>d.cat===c).pic}" alt="">`}
+            <img class="mini-art" src="assets/kategorie-${thumbnails[n]}.webp" alt="">
             ${c}</button>`).join('')}
         </nav>
         <button class="rail-next" aria-label="Weitere Kategorien">${ico('Weiter')}</button>
       </div>
-      ${deckMarkup(cards,family?'Kategorien':cat,'showroom')}</div>`}
-    <div class="frame results" id="results">
-      <div class="collection-top">
-        <${searchOnly?'h1':'h2'} id="gallery-title"></${searchOnly?'h1':'h2'}>
+      <div class="frame collection-top">
         <div class="find">${ico('Suche')}
           <input type="search" class="home-search" aria-label="Auswahl durchsuchen" autocomplete="off" placeholder="Suchen" value="${esc(q)}" oninput="updateSearch(this)" enterkeyhint="search">
         </div>
         <div class="switch" role="group" aria-label="Darstellung">
-          <button type="button" aria-label="Rasteransicht" aria-pressed="${!listLayout}" onclick="changeLayout(false)">${ico('Alle')}</button>
-          <button type="button" aria-label="Listenansicht" aria-pressed="${listLayout}" onclick="changeLayout(true)">${ico('Liste')}</button>
+          ${[['cards','Karten','Kartenansicht'],['grid','Alle','Rasteransicht'],['list','Liste','Listenansicht']].map(([value,icon,label])=>
+            `<button type="button" aria-label="${label}" title="${label}" data-view="${value}" onclick="changeLayout('${value}')">${ico(icon)}</button>`).join('')}
         </div>
       </div>
       <div id="match-count" class="sr" role="status"></div>
-      <div class="grid" id="tiles"></div>
-    </div>
+      <div id="results"></div>
   </section>${credits()}`;
-  tiles();
-  if (searchOnly) return;
-  if (window.IntersectionObserver && !reducedPanelMotion.matches){
-    const show=new IntersectionObserver(entries=>{
-      for(const entry of entries) if(entry.isIntersecting){
-        entry.target.classList.add('arrived');
-        show.unobserve(entry.target);
-      }
-    });
-    app.querySelectorAll('.tile').forEach(tile=>show.observe(tile));
-    pageCleanups.push(()=>show.disconnect());
-  }
+  renderCollection();
+  bindGlider(app.querySelector('.switch'));
+  pageCleanups.push(clearResults);
   const rail=app.querySelector('.categories'), previous=app.querySelector('.rail-back'), next=app.querySelector('.rail-next');
   const update=()=>{
     previous.disabled=rail.scrollLeft<=1;
@@ -192,15 +187,46 @@ function showCollection(){
   update();
   window.addEventListener('resize',update);
   pageCleanups.push(()=>window.removeEventListener('resize',update));
-  bindDeck(app.querySelector('.showroom'),shelfIndex,i=>{shelfIndex=i});
+}
+// Mount only one representation. Leave the search field and view switch in place.
+const resultCleanups=[];
+function clearResults(){
+  resultCleanups.splice(0).forEach(stop=>stop());
+}
+function renderCollection(){
+  clearResults();
+  const target=app.querySelector('#results');
+  const entries=matchingRecipes(q,cat);
+  const all=cat==='Alle'&&!q.trim(), overview=all&&galleryView==='cards';
+  app.querySelector('#gallery-title').textContent=all&&!overview?'Alle Rezepte':'Rezepte';
+  app.querySelector('.discovery-title button').hidden=all&&!overview;
+  app.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===galleryView)));
+  app.querySelector('#match-count').textContent=overview?recipeCategories.length+' Kategorien':entries.length+' Treffer';
+  if(galleryView==='cards'&&entries.length){
+    target.innerHTML=galleryCards(entries,overview);
+    bindDeck(target.querySelector('.showroom'),shelfIndex,i=>{shelfIndex=i},resultCleanups);
+    return;
+  }
+  target.innerHTML='<div class="frame grid" id="tiles"></div>';
+  tiles(entries);
+  if(window.IntersectionObserver && !reducedPanelMotion.matches && !q.trim()){
+    const show=new IntersectionObserver(entries=>{
+      for(const entry of entries) if(entry.isIntersecting){
+        entry.target.classList.add('arrived');
+        show.unobserve(entry.target);
+      }
+    });
+    target.querySelectorAll('.tile').forEach(tile=>show.observe(tile));
+    resultCleanups.push(()=>show.disconnect());
+  }
 }
 function allEntries(){
-  if(cat!=='Alle'||q)go('Rezepte','Alle');
-  document.querySelector('#results').scrollIntoView({behavior:motion()});
+  if(cat==='Alle'&&!q.trim())changeLayout(preferredLayout());
+  else go('Rezepte','Alle','',preferredLayout());
 }
 function selectFamily(category){
-  if(cat===category)document.querySelector('#results').scrollIntoView({behavior:motion()});
-  else go(category==='Wissen'?'Tipps':'Rezepte',category);
+  if(cat===category&&!q.trim())app.querySelector('.collection-top').scrollIntoView({behavior:motion()});
+  else go(category==='Wissen'?'Tipps':'Rezepte',category,'',galleryView);
 }
 function ingredientCount(d){return scaledIngredients(d,defaultRecipeSettings(d)).length}
 function shortFacts(d){
@@ -458,6 +484,115 @@ function editWeight(field,title,unit){
     dispatchChoice(field,value);
   };
 }
+// One moving highlight per control. A drag only previews a choice. On release the
+// existing button remains the single entry point for calculations and navigation.
+function bindGlider(group){
+  const buttons=[...group.querySelectorAll(':scope > button[aria-pressed]')];
+  if(buttons.length<2)return;
+  const vertical=group.classList.contains('stacked');
+  const axis=vertical?'clientY':'clientX', cross=vertical?'clientX':'clientY';
+  const start=vertical?'top':'left', size=vertical?'height':'width';
+  let touch=null, suppressClick=false;
+  group.classList.add('glider');
+  function position(rect,origin){
+    const s=group.style;
+    s.setProperty('--thumb-x',(rect.left-origin.left)+'px');
+    s.setProperty('--thumb-y',(rect.top-origin.top)+'px');
+    s.setProperty('--thumb-w',rect.width+'px');
+    s.setProperty('--thumb-h',rect.height+'px');
+  }
+  function sync(){
+    if(touch?.moving)return;
+    const active=buttons.find(b=>b.getAttribute('aria-pressed')==='true');
+    const origin=group.getBoundingClientRect();
+    if(!origin.width)return;
+    if(active)position(active.getBoundingClientRect(),origin);
+    group.classList.toggle('has-choice',!!active);
+  }
+  sync();
+  const selection=new MutationObserver(sync);
+  selection.observe(group,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+  const resize=new ResizeObserver(sync);
+  buttons.forEach(b=>resize.observe(b));
+  pageCleanups.push(()=>{selection.disconnect();resize.disconnect()});
+
+  group.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const i=buttons.indexOf(e.target);
+    if(i===-1)return;
+    const prev=vertical?'ArrowUp':'ArrowLeft', next=vertical?'ArrowDown':'ArrowRight';
+    const target=({[prev]:i-1,[next]:i+1,Home:0,End:buttons.length-1})[e.key];
+    if(!Number.isInteger(target))return;
+    e.preventDefault();
+    const button=buttons[(target+buttons.length)%buttons.length];
+    button.focus({preventScroll:true});
+    button.click();
+  });
+
+  group.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||touch)return;
+    suppressClick=false;
+    const button=e.target.closest('button');
+    if(!buttons.includes(button)||button.disabled)return;
+    const rects=buttons.map(b=>b.getBoundingClientRect());
+    const from=rects[buttons.indexOf(button)];
+    // Keep the grab point under the finger even when the labels differ in width.
+    const grip=Math.max(.12,Math.min(.88,(e[axis]-from[start])/from[size]));
+    touch={id:e.pointerId,x:e[axis],y:e[cross],moving:false,origin:group.getBoundingClientRect(),
+      rects,anchors:rects.map(r=>r[start]+grip*r[size])};
+    if(button.hasPointerCapture?.(e.pointerId)===false && e.isTrusted)button.setPointerCapture(e.pointerId);
+  });
+  function track(e){
+    if(!touch||touch.id!==e.pointerId)return;
+    const x=e[axis], d=Math.abs(x-touch.x), across=Math.abs(e[cross]-touch.y);
+    if(!touch.moving){
+      if(Math.max(d,across)<5)return;
+      if(across>d){touch=null;suppressClick=true;return}
+      touch.moving=true;
+      group.classList.add('dragging','has-choice');
+    }
+    const {anchors,rects,origin}=touch;
+    let i=0;
+    while(i<anchors.length-2&&x>anchors[i+1])i++;
+    const t=Math.max(0,Math.min(1,(x-anchors[i])/(anchors[i+1]-anchors[i])));
+    const rect={};
+    for(const k of ['left','top','width','height'])rect[k]=rects[i][k]+t*(rects[i+1][k]-rects[i][k]);
+    position(rect,origin);
+    const target=buttons[t<.5?i:i+1];
+    if(touch.target!==target){
+      touch.target?.classList.remove('preview');
+      touch.target=target;
+      target.classList.add('preview');
+    }
+  }
+  function finish(e){
+    if(!touch||touch.id!==e.pointerId)return;
+    const drag=touch;
+    touch=null;
+    if(!drag.moving)return;
+    suppressClick=true;
+    group.classList.remove('dragging');
+    drag.target?.classList.remove('preview');
+    if(e.type==='pointerup'&&drag.target?.getAttribute('aria-pressed')!=='true'){
+      drag.target.focus({preventScroll:true});
+      drag.target.click();
+    }
+    sync();
+  }
+  group.addEventListener('pointermove',track);
+  group.addEventListener('pointerup',e=>{track(e);finish(e)});
+  group.addEventListener('pointercancel',finish);
+  group.addEventListener('lostpointercapture',finish);
+  // Safari can send a follow-up click to the button that captured the pointer.
+  group.addEventListener('click',e=>{
+    if(!suppressClick||e.detail===0)return;
+    suppressClick=false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  },true);
+}
+
+
 function enhanceSelect(select){
   const label=select.closest('label');
   const title=label.firstChild.textContent.trim().replace(' (in %)','').replace(' (g)','');
@@ -720,6 +855,7 @@ function bindDetailView(){
     });
   }
   choosePanel(activePanel,false);
+  app.querySelectorAll('.task-switch,.segments,.sizes,.quick-choices').forEach(bindGlider);
   connectMovies();
   connectScroll();
   if(d.ing.length) designNotes();

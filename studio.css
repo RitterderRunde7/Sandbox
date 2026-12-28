@@ -785,7 +785,8 @@ dialog.flyout::backdrop {background:#15151a42;-webkit-backdrop-filter:blur(16px)
 .signature {background:var(--bg);color:var(--muted);font-size:13px;padding:28px 0 calc(32px + env(safe-area-inset-bottom,0px) + var(--bottom-dock-height,0px))}
 .signature .frame {max-width:980px}
 .signature-top,.signature nav {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.signature-top {border-bottom:1px solid var(--border);padding-bottom:13px}
+.signature-top {align-items:baseline;border-bottom:1px solid var(--border);padding-bottom:13px}
+.signature-name {display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
 .signature strong {color:var(--ink);font-size:16px;font-weight:600;letter-spacing:-.026em}
 .signature button {font-size:13px;min-height:34px;gap:5px}
 .signature-top button {margin-left:auto}
@@ -808,7 +809,7 @@ dialog.flyout::backdrop {background:#15151a42;-webkit-backdrop-filter:blur(16px)
   .menu-tools {flex-direction:column;align-items:flex-start;gap:1px}
   .signature nav {column-gap:18px;row-gap:2px}
 }
-@media (max-width:380px){:root {--pad:15px;--gutter:5vw}.signature-top>span{display:none}}
+@media (max-width:380px){:root {--pad:15px;--gutter:5vw}.signature-top button span{display:none}.signature-top button{justify-content:center;min-width:36px}}
 
 /* Front page */
 .ribbon {text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:.38em;padding:12px 20px;font-size:14px;letter-spacing:-.01em;line-height:1.45}
@@ -921,13 +922,12 @@ button.pill.outline {background:transparent;color:var(--outline);border-color:va
 .categories button {flex-direction:column;gap:8px;min-width:50px;flex-shrink:0;font-size:12px}
 .categories .ico {width:36px;height:36px;stroke-width:1.14}
 .categories button[aria-pressed=true],.categories button:hover {color:var(--accent)}
-.collection-top {display:flex;align-items:center;gap:14px;padding:clamp(36px,5vw,68px) 0 34px}
-.collection-top h1 {flex:1;font-size:clamp(36px,4vw,55px);font-weight:600;letter-spacing:-.043em}
-.find {display:flex;align-items:center;position:relative;width:min(23vw,265px)}
+.collection-top {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(20px,3vw,34px);scroll-margin-top:calc(var(--top) + 12px)}
+.find {display:flex;min-width:0;align-items:center;position:relative;flex:1;max-width:340px}
 .find .ico {position:absolute;left:15px;width:18px;color:var(--muted)}
-.find input.home-search[type=search] {height:42px;width:100%;background:var(--soft)}
+.find input.home-search[type=search] {height:44px;width:100%;min-width:0;font-size:16px;background:var(--soft)}
 .switch {display:flex;border-radius:26px;padding:4px;background:var(--soft)}
-.switch button {display:grid;place-items:center;background:transparent;padding:0;width:42px;height:34px;border-radius:24px;color:var(--muted)}
+.switch button {display:grid;place-items:center;background:transparent;padding:0;width:44px;height:36px;border-radius:24px;color:var(--muted)}
 .switch button[aria-pressed=true] {background:var(--surface);color:var(--ink);box-shadow:0 1px 5px #0001}
 .switch .ico {width:18px}
 .grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:50px 24px}
@@ -965,11 +965,7 @@ button.pill.outline {background:transparent;color:var(--outline);border-color:va
   .categories {padding-block:15px 17px;gap:17px}
   .categories button {min-width:44px;font-size:11.5px;gap:6px}
   .categories .ico {width:32px;height:32px}
-  .collection-top {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 10px;padding-block:31px 24px}
-  .collection-top h1 {font-size:clamp(26px,7vw,34px);overflow-wrap:anywhere}
-  .switch {grid-column:2;grid-row:1}
-  .switch button {width:38px;height:32px}
-  .find {grid-column:1/-1;width:100%}
+  .switch button {width:clamp(34px,10.8vw,44px)}
   .grid:not(.as-list) {gap:30px 14px}
   .tile .thumb {aspect-ratio:1;border-radius:15px}
   .tile .label {padding:12px 0 0}
