@@ -878,13 +878,11 @@ button.pill.outline {background:transparent;color:var(--outline);border-color:va
   flex:none;order:1;align-items:center;touch-action:pan-y;scroll-snap-align:end;
 }
 .timer-face {position:relative;width:48px;height:48px;display:grid;place-items:center;color:var(--accent);pointer-events:none}
-.timer-ring {position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:var(--well)}
+.timer-ring {position:absolute;inset:0;width:100%;height:100%;stroke:var(--well)}
 .timer-arc {stroke:var(--dial);transition:stroke-dashoffset .45s linear}
 .timer-face .ico {width:23px;height:23px}
-/* The circle at (12,12) shares the progress ring center, independent of the buttons. */
-.timer-face .timer-watch {position:absolute;inset:0;margin:auto;display:block;overflow:visible}
 .timer-panel:not(.has-range) .timer-arc,.is-finished .timer-ring,
-.timer-panel:not(.is-finished) [data-panel-icon=Glocke],.is-finished [data-panel-icon=Timer],.timer-panel.is-finished .timer-watch {display:none}
+.timer-panel:not(.is-finished) [data-panel-icon=Glocke] {display:none}
 .timer-panel.is-finished .timer-face {background:var(--tint);border-radius:50%}
 .timer-readout {min-width:0}
 .timer-task {display:block;font-size:14px;letter-spacing:-.012em;font-weight:500;line-height:1.26;color:var(--muted)}
@@ -905,6 +903,7 @@ button.pill.outline {background:transparent;color:var(--outline);border-color:va
 .timer-panel.is-docked .timer-face {position:absolute;width:32px;height:32px;inset:10px auto auto 11px}
 .timer-panel.is-docked .timer-face .ico {width:17px;height:17px;stroke-width:1.9}
 .timer-panel.is-docked .timer-ring {stroke-width:4}
+.timer-panel.is-docked .timer-watch {stroke-width:2}
 .timer-panel.is-docked .timer-peek {padding:0 16px 0 52px;font-weight:600;font-size:17px;letter-spacing:-.025em}
 .timer-panel.is-docked.is-finished .timer-peek {font-size:15px;color:var(--accent)}
 @media(max-width:365px) {
