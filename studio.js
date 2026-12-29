@@ -19,7 +19,6 @@ const shapes = {
   Uhr:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6.7v5.6l3.8 2.2',
   Timer:'M20 13.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM9.7 2h4.6M12 2v3.5m6.3 2.2 1.9-2.1M12 13.5l3-3.2',
   Suche:'M17.5 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5.5 5.5',
-  Ausschalten:'M12 2v10M6.3 5.7a9 9 0 1 0 11.4 0',
   Mond:'M20.9 14.3A9.1 9.1 0 1 1 9.7 3.1a8.3 8.3 0 0 0 11.2 11.2Z',
   Sonne:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42',
   Weiter:'m9 5 7 7-7 7', Zurück:'m15 5-7 7 7 7', Pfeil:'M4 12h15m-6-6 6 6-6 6',
@@ -274,6 +273,13 @@ function connectFrontMotion(){
 
 function home(){
   stopRecipeTransition();
+  // Keep the mounted category header, search field and layout controls intact.
+  if(idx<0 && ['Rezepte','Tipps'].includes(mode) && app.querySelector('.discovery')){
+    navUI();
+    bakePlanner.refreshReminder();
+    renderCollection();
+    return;
+  }
   disposeExperience();
   recipeReturn = null;
   idx = -1;

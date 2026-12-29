@@ -197,7 +197,7 @@ function showCollection(){
       <div class="family-nav frame">
         <button class="rail-back" aria-label="Vorherige Kategorien">${ico('Zurück')}</button>
         <nav class="categories" aria-label="Kategorien">
-          ${recipeCategories.map((c,n)=>`<button type="button" aria-pressed="${c===cat}" onclick="selectFamily('${c}')">
+          ${recipeCategories.map((c,n)=>`<button type="button" data-category="${c}" aria-pressed="${c===cat}" onclick="selectFamily('${c}')">
             <img class="mini-art" src="assets/kategorie-${thumbnails[n]}.webp" alt="">
             ${c}</button>`).join('')}
         </nav>
@@ -243,7 +243,14 @@ function renderCollection(){
   const target=app.querySelector('#results');
   const entries=matchingRecipes(q,cat);
   const all=cat==='Alle'&&!q.trim(), overview=all&&galleryView==='cards';
-  app.querySelector('#gallery-title').textContent=all&&!overview?'Alle Rezepte':'Rezepte';
+  const title=app.querySelector('#gallery-title'), label=all&&!overview?'Alle Rezepte':'Rezepte';
+  if(title.textContent!==label)title.textContent=label;
+  const search=app.querySelector('.home-search');
+  if(search.value!==q)search.value=q;
+  app.querySelectorAll('.categories button').forEach(button=>{
+    const pressed=String(button.dataset.category===cat);
+    if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+  });
   app.querySelector('.discovery-title button').hidden=all&&!overview;
   app.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===galleryView)));
   app.querySelector('#match-count').textContent=overview?recipeCategories.length+' Kategorien':entries.length+' Treffer';

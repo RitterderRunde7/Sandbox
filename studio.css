@@ -1025,9 +1025,6 @@ body[data-mode=Backplan] main.frame {max-width:1080px}
 
 
 /* Backplan-Hinweis: opt-in and separate from timers and the plan itself. */
-#bake-reminder #bake-reminder-disable {position:absolute;inset:12px 54px auto auto}
-#bake-reminder .reminder-heading {padding-right:82px}
-#bake-reminder-disable .ico {width:17px;height:17px}
 .bake-reminder-setting {
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:15px 16px;margin:0 0 22px;background:var(--surface);
@@ -1058,4 +1055,3 @@ body[data-mode=Backplan] main.frame {max-width:1080px}
   display:inline-flex;align-items:center;justify-content:center;margin-block:0;padding-block:0;line-height:normal;
 }
 
-@media (max-width:560px){#bake-reminder #bake-reminder-disable {top:8px}}

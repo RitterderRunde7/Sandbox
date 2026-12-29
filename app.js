@@ -4363,6 +4363,7 @@ function go(nextMode, category, term='', view=term.trim() ? preferredLayout() : 
   closeFlyouts();
   const nextCategory = category || (nextMode==='Tipps' ? 'Wissen' : 'Alle');
   const moved = idx>=0 || nextMode!==mode || nextCategory!==cat || term!==q;
+  const keepGalleryPosition = idx<0 && ['Rezepte','Tipps'].includes(nextMode) && app.querySelector('.discovery');
   if (moved) writeRecipeHistory();
   if (nextMode==='Backplan') bakePlanner.hintCollapsedReminder();
   shelfIndex=0;
@@ -4371,7 +4372,7 @@ function go(nextMode, category, term='', view=term.trim() ? preferredLayout() : 
   cat=nextCategory;
   q=term;
   home();
-  window.scrollTo({top:0, behavior:'instant'});
+  if (!keepGalleryPosition) window.scrollTo({top:0, behavior:'instant'});
   writeRecipeHistory(moved);
 }
 
@@ -7320,7 +7321,6 @@ function createBakePlanner() {
   const reminderOpen = document.querySelector('#bake-reminder-open');
   const reminderDone = document.querySelector('#bake-reminder-done');
   const reminderMinimize = document.querySelector('#bake-reminder-minimize');
-  const reminderDisable = document.querySelector('#bake-reminder-disable');
   let reminderEnabled = readPreference('bake-reminder') === 'on';
   const reminderPeek = document.querySelector('#bake-reminder-peek');
   const reminderTab = document.querySelector('#bake-reminder-tab');
@@ -7409,7 +7409,6 @@ function createBakePlanner() {
     document.querySelector('#bake-reminder-switch')?.setAttribute('aria-checked',String(enabled));
     updateReminder();
   }
-  reminderDisable.addEventListener('click', () => setReminderEnabled(false));
   reminderMinimize.addEventListener('click', () => {
     collapseReminder(true);
     reminderTab.focus({preventScroll:true});
@@ -7570,7 +7569,7 @@ function createBakePlanner() {
     reminder.classList.toggle('is-docked', reminderDocked);
     reminder.classList.toggle('is-minimized', reminderMinimized);
     reminderDone.hidden = reminderDocked || reminderMinimized;
-    reminderOpen.hidden = reminderMinimize.hidden = reminderDisable.hidden = reminderDone.hidden;
+    reminderOpen.hidden = reminderMinimize.hidden = reminderDone.hidden;
     reminderPeek.hidden = !reminderDocked;
     reminderTab.hidden = !reminderMinimized;
 
@@ -7610,6 +7609,10 @@ function createBakePlanner() {
   }
 
   function showNext(items, row, keepCollapsed = false) {
+    if (!items.length && reminderEnabled) {
+      reminderEnabled=false;
+      setPreference('bake-reminder','off');
+    }
     syncPlanTimers(items);
     nextReminder = row ? {row, item: items[row.group]} : null;
     // A step made due by the timeline controls is already visible there.
@@ -7688,16 +7691,17 @@ function createBakePlanner() {
       </li>`;
     }).join('');
     document.querySelector('#bake-output').innerHTML = `
-      <div class="bake-reminder-setting">
+      ${rows.length ? `<div class="bake-reminder-setting">
         <div><strong id="bake-reminder-label">Backplan-Hinweis</strong><small>Nächste Schritte auch auf anderen Seiten anzeigen.</small></div>
         <button id="bake-reminder-switch" type="button" role="switch" aria-labelledby="bake-reminder-label" aria-checked="${reminderEnabled}"><span aria-hidden="true"></span></button>
-      </div>
+      </div>` : ''}
       ${storageMessage ? `<p role="status">${esc(storageMessage)}</p>` : ''}
       ${conflicts.length ? `<div class="panel bake-conflict"><strong>Möglicher Ofenkonflikt</strong><ul>${conflicts.map(pair => `<li>${esc(pair)} brauchen im selben Zeitfenster unterschiedliche Ofeneinstellungen.</li>`).join('')}</ul></div>` : ''}
       ${missing ? '<p class="muted">Schritte mit offener Dauer liegen vorläufig ohne Zeitpuffer im Plan. Du kannst die Minuten unter „Zeiten anpassen“ ergänzen.</p>' : ''}
       ${rows.length ? `<h2>Zeitstrahl</h2>${rows.some(row => row.earliest !== row.latest) ? '<p class="muted">Bei flexiblen Zeiten zeigt der Zeitstrahl den frühesten und spätesten möglichen Start.</p>' : ''}<ol class="bake-timeline">${rendered}</ol>` : '<p class="muted">Wähle ein Rezept und lege fest, wann es fertig sein soll. Für Rezepte ohne Phasen kannst du eigene Schritte hinzufügen.</p>'}
       ${rows.length && !next ? '<p role="status">Alle geplanten Schritte erledigt.</p>' : ''}`;
     const toggle=document.querySelector('#bake-reminder-switch');
+    if (!toggle) return rows;
     let swipeStart=null,skipClick=false;
     toggle.addEventListener('pointerdown',e=>{
       if(!e.isPrimary||e.button!==0)return;
