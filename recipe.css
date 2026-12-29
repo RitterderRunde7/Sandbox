@@ -17,6 +17,14 @@ button.pill.outline:active {background:var(--blue);color:white;border-color:tran
 .rail {position:relative;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--ledge)}
 .rail>* {scroll-snap-align:center;flex:0 0 100%;min-width:0}
 .rail:focus-visible {outline-offset:-3px}
+@media (any-pointer:fine) {
+  .showroom .rail,.showroom .feature-image {cursor:grab}
+  .showroom .rail {user-select:none;-webkit-user-select:none}
+  .showroom .rail img {-webkit-user-drag:none}
+}
+.showroom .rail.is-mouse-dragging {scroll-snap-type:none;scroll-behavior:auto}
+.showroom .rail.is-mouse-dragging,.showroom .rail.is-mouse-dragging * {cursor:grabbing!important}
+.showroom .rail.is-mouse-dragging button:active {transform:none}
 .deck .reel-controls {gap:12px;margin:26px auto 0}
 .deck :is(.dots,.circle) {background:var(--well)}
 .deck .dots button {padding:0 7px}

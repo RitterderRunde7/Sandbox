@@ -101,6 +101,53 @@ function bindDeck(deck,index=0,changed=()=>{},cleanups=pageCleanups){
   deck.querySelector('.next').onclick=()=>choose(current+1);
   dots.forEach((b,j)=>b.onclick=()=>choose(j));
   rail.addEventListener('pointerdown',()=>play(false),{passive:true});
+  if(deck.classList.contains('showroom')) {
+    // The mouse follows the pointer while held; touch and trackpad keep native scrolling.
+    let drag=null,suppressClick=false;
+    const finishDrag=(e,cancelled=false)=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const {x,startIndex,active}=drag;
+      drag=null;
+      if(!active)return;
+      suppressClick=true;
+      const nearest=Math.round(rail.scrollLeft/pos(1));
+      const delta=e.clientX-x;
+      const step=Math.abs(delta)>=Math.min(65,rail.clientWidth*.12)?Math.sign(-delta):0;
+      const destination=cancelled?nearest:(step>0?Math.max(nearest,startIndex+1):
+        step<0?Math.min(nearest,startIndex-1):nearest);
+      rail.classList.remove('is-mouse-dragging');
+      if(rail.hasPointerCapture(e.pointerId))rail.releasePointerCapture(e.pointerId);
+      move(Math.max(0,Math.min(slides.length-1,destination)));
+    };
+    rail.addEventListener('pointerdown',e=>{
+      suppressClick=false;
+      if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary)return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,startLeft:rail.scrollLeft,
+        startIndex:current,active:false};
+    });
+    rail.addEventListener('pointermove',e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      if(!(e.buttons&1)){finishDrag(e,true);return;}
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.active){
+        if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
+        if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy))return;
+        drag.active=true;
+        rail.classList.add('is-mouse-dragging');
+        rail.setPointerCapture(e.pointerId);
+      }
+      e.preventDefault();
+      rail.scrollLeft=drag.startLeft-dx;
+    });
+    rail.addEventListener('pointerup',e=>finishDrag(e));
+    rail.addEventListener('pointercancel',e=>finishDrag(e,true));
+    rail.addEventListener('lostpointercapture',e=>finishDrag(e,true));
+    rail.addEventListener('pointerleave',e=>{if(drag&&!drag.active)drag=null});
+    rail.addEventListener('dragstart',e=>e.preventDefault());
+    rail.addEventListener('click',e=>{
+      if(suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}
+    },true);
+  }
   rail.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();choose(current+(e.key==='ArrowRight'?1:-1));
