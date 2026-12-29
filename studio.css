@@ -876,11 +876,8 @@ button.pill.outline {background:transparent;color:var(--outline);border-color:va
 /* Shared navigation. No extra space for floating controls: they clear the footer. */
 .signature {border-top:1px solid var(--border)}
 .signature nav button {display:inline-flex;align-items:center;min-height:40px}
-.signature #footer-theme {gap:6px;white-space:nowrap}
-#footer-theme span {position:relative;width:30px;height:18px;border-radius:20px;background:var(--well);transition:background .22s}
-#footer-theme span::after {content:"";position:absolute;inset:2px auto auto 2px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .28s var(--ease)}
-#footer-theme[aria-checked=true] span {background:var(--blue)}
-#footer-theme[aria-checked=true] span::after {transform:translateX(12px)}
+.signature #footer-theme {width:40px;padding:0;justify-content:center;flex:none;color:var(--ink)}
+.signature #footer-theme .ico {width:20px;height:20px}
 #bake-reminder #bake-reminder-open {
   position:absolute;inset:0;width:100%;height:100%;background:none;
   padding:0;border-radius:inherit;touch-action:none;transform:none;
@@ -900,7 +897,7 @@ button.pill.outline {background:transparent;color:var(--outline);border-color:va
 #timer-gesture {font-size:13px;font-weight:400;text-align:center;color:var(--muted);margin:14px 0 -7px}
 @media (max-height:465px){#timer-gesture{display:none}}
 @media (prefers-reduced-motion:reduce){
-  #bake-reminder,.timer-panel,#footer-theme span,#footer-theme span::after {transition:none}
+  #bake-reminder,.timer-panel,#bake-reminder-switch,#bake-reminder-switch span {transition:none}
 }
 
 /* Backplan. The recipe accent travels from its settings to the timeline and timer. */
@@ -1031,3 +1028,40 @@ body[data-mode=Backplan] main.frame {max-width:1080px}
 .bake-event time span {display:block;font-size:12px;line-height:1.25;font-weight:500;letter-spacing:-.01em}
 .bake-plan-card .recipe-heading h3 {hyphens:auto}
 .bake-event-card .bake-recipe-name {hyphens:auto}
+
+
+/* Backplan-Hinweis: opt-in and separate from timers and the plan itself. */
+#bake-reminder #bake-reminder-disable {position:absolute;inset:12px 54px auto auto}
+#bake-reminder .reminder-heading {padding-right:82px}
+#bake-reminder-disable .ico {width:17px;height:17px}
+.bake-reminder-setting {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px 16px;margin:0 0 22px;background:var(--surface);
+  color:var(--ink);border-radius:20px;box-shadow:0 0 0 1px var(--border);
+}
+.bake-reminder-setting strong {display:block;font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.bake-reminder-setting small {display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--muted)}
+#bake-reminder-switch {
+  position:relative;display:block;flex:0 0 52px;width:52px;height:32px;
+  padding:0;border:0;border-radius:20px;background:var(--well);touch-action:pan-y;
+}
+#bake-reminder-switch::before {content:'';position:absolute;inset:-6px}
+#bake-reminder-switch[aria-checked=true] {background:var(--blue)}
+#bake-reminder-switch span {
+  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px #0003;transition:transform .23s var(--ease);
+  pointer-events:none;
+}
+#bake-reminder-switch[aria-checked=true] span {transform:translateX(20px)}
+.bake-plan-card input[type=datetime-local] {
+  display:flex;align-items:center;justify-content:center;line-height:normal;padding-block:0;
+}
+.bake-plan-card input[type=datetime-local]::-webkit-date-and-time-value {
+  display:flex;align-items:center;justify-content:center;min-height:100%;margin:0 auto;
+  padding:0;line-height:normal;
+}
+.bake-plan-card input[type=datetime-local]::-webkit-datetime-edit {
+  display:inline-flex;align-items:center;justify-content:center;margin-block:0;padding-block:0;line-height:normal;
+}
+
+@media (max-width:560px){#bake-reminder #bake-reminder-disable {top:8px}}

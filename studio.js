@@ -19,6 +19,7 @@ const shapes = {
   Uhr:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6.7v5.6l3.8 2.2',
   Timer:'M20 13.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM9.7 2h4.6M12 2v3.5m6.3 2.2 1.9-2.1M12 13.5l3-3.2',
   Suche:'M17.5 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5.5 5.5',
+  Ausschalten:'M12 2v10M6.3 5.7a9 9 0 1 0 11.4 0',
   Mond:'M20.9 14.3A9.1 9.1 0 1 1 9.7 3.1a8.3 8.3 0 0 0 11.2 11.2Z',
   Sonne:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42',
   Weiter:'m9 5 7 7-7 7', Zurück:'m15 5-7 7 7 7', Pfeil:'M4 12h15m-6-6 6 6-6 6',
@@ -48,7 +49,12 @@ function setTheme(dark) {
   button.title = dark ? 'Helle Ansicht' : 'Dunkle Ansicht';
   button.innerHTML+=' '+button.title;
   button.setAttribute('aria-label', button.title);
-  document.querySelector('#footer-theme')?.setAttribute('aria-checked',String(dark));
+  const footerTheme=document.querySelector('#footer-theme');
+  if(footerTheme){
+    footerTheme.innerHTML=ico(dark?'Mond':'Sonne');
+    footerTheme.setAttribute('aria-pressed',String(dark));
+    footerTheme.setAttribute('aria-label',dark?'Helle Ansicht':'Dunkle Ansicht');
+  }
   setPreference('theme', document.documentElement.dataset.theme);
 }
 
@@ -207,7 +213,7 @@ function credits() {
     <button aria-label="Nach oben" onclick="window.scrollTo({top:0,behavior:reducedPanelMotion.matches?'instant':'smooth'})"><span>Nach oben</span> ${ico('Oben')}</button>
     </div><nav aria-label="Weitere Bereiche">${['Rezepte','Merkliste','Einkaufsliste','Backplan','Tipps','Setup'].map(s=>navButton(s)).join('')}
     <button onclick="newTimer()">Timer</button>
-    <button id="footer-theme" role="switch" aria-checked="${document.documentElement.dataset.theme==='dark'}" onclick="setTheme(this.getAttribute('aria-checked')!=='true')">${ico('Mond')} Nachtmodus<span aria-hidden="true"></span></button></nav></div></footer>`;
+    <button id="footer-theme" type="button" aria-label="${document.documentElement.dataset.theme==='dark'?'Helle Ansicht':'Dunkle Ansicht'}" aria-pressed="${document.documentElement.dataset.theme==='dark'}" onclick="setTheme(document.documentElement.dataset.theme!=='dark')">${ico(document.documentElement.dataset.theme==='dark'?'Mond':'Sonne')}</button></nav></div></footer>`;
 }
 function frontPage(){
   const count=data.filter(r=>r.ing.length).length;

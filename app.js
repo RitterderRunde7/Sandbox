@@ -7320,6 +7320,8 @@ function createBakePlanner() {
   const reminderOpen = document.querySelector('#bake-reminder-open');
   const reminderDone = document.querySelector('#bake-reminder-done');
   const reminderMinimize = document.querySelector('#bake-reminder-minimize');
+  const reminderDisable = document.querySelector('#bake-reminder-disable');
+  let reminderEnabled = readPreference('bake-reminder') === 'on';
   const reminderPeek = document.querySelector('#bake-reminder-peek');
   const reminderTab = document.querySelector('#bake-reminder-tab');
   let reminderTimer;
@@ -7401,6 +7403,13 @@ function createBakePlanner() {
     collapseReminder(true);
     go('Backplan');
   });
+  function setReminderEnabled(enabled) {
+    reminderEnabled=enabled;
+    setPreference('bake-reminder',enabled?'on':'off');
+    document.querySelector('#bake-reminder-switch')?.setAttribute('aria-checked',String(enabled));
+    updateReminder();
+  }
+  reminderDisable.addEventListener('click', () => setReminderEnabled(false));
   reminderMinimize.addEventListener('click', () => {
     collapseReminder(true);
     reminderTab.focus({preventScroll:true});
@@ -7532,7 +7541,7 @@ function createBakePlanner() {
 
   function updateReminder() {
     clearTimeout(reminderTimer);
-    reminder.hidden = !nextReminder;
+    reminder.hidden = !reminderEnabled || !nextReminder;
     if (reminder.hidden) {
       restoreReminder();
       reminderMinimized = true;
@@ -7561,7 +7570,7 @@ function createBakePlanner() {
     reminder.classList.toggle('is-docked', reminderDocked);
     reminder.classList.toggle('is-minimized', reminderMinimized);
     reminderDone.hidden = reminderDocked || reminderMinimized;
-    reminderOpen.hidden = reminderMinimize.hidden = reminderDone.hidden;
+    reminderOpen.hidden = reminderMinimize.hidden = reminderDisable.hidden = reminderDone.hidden;
     reminderPeek.hidden = !reminderDocked;
     reminderTab.hidden = !reminderMinimized;
 
@@ -7679,11 +7688,33 @@ function createBakePlanner() {
       </li>`;
     }).join('');
     document.querySelector('#bake-output').innerHTML = `
+      <div class="bake-reminder-setting">
+        <div><strong id="bake-reminder-label">Backplan-Hinweis</strong><small>Nächste Schritte auch auf anderen Seiten anzeigen.</small></div>
+        <button id="bake-reminder-switch" type="button" role="switch" aria-labelledby="bake-reminder-label" aria-checked="${reminderEnabled}"><span aria-hidden="true"></span></button>
+      </div>
       ${storageMessage ? `<p role="status">${esc(storageMessage)}</p>` : ''}
       ${conflicts.length ? `<div class="panel bake-conflict"><strong>Möglicher Ofenkonflikt</strong><ul>${conflicts.map(pair => `<li>${esc(pair)} brauchen im selben Zeitfenster unterschiedliche Ofeneinstellungen.</li>`).join('')}</ul></div>` : ''}
       ${missing ? '<p class="muted">Schritte mit offener Dauer liegen vorläufig ohne Zeitpuffer im Plan. Du kannst die Minuten unter „Zeiten anpassen“ ergänzen.</p>' : ''}
       ${rows.length ? `<h2>Zeitstrahl</h2>${rows.some(row => row.earliest !== row.latest) ? '<p class="muted">Bei flexiblen Zeiten zeigt der Zeitstrahl den frühesten und spätesten möglichen Start.</p>' : ''}<ol class="bake-timeline">${rendered}</ol>` : '<p class="muted">Wähle ein Rezept und lege fest, wann es fertig sein soll. Für Rezepte ohne Phasen kannst du eigene Schritte hinzufügen.</p>'}
       ${rows.length && !next ? '<p role="status">Alle geplanten Schritte erledigt.</p>' : ''}`;
+    const toggle=document.querySelector('#bake-reminder-switch');
+    let swipeStart=null,skipClick=false;
+    toggle.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      skipClick=false;swipeStart=e.clientX;
+      toggle.setPointerCapture?.(e.pointerId);
+    });
+    toggle.addEventListener('pointercancel',()=>{swipeStart=null;skipClick=false});
+    toggle.addEventListener('pointerup',e=>{
+      if(swipeStart===null)return;
+      const dx=e.clientX-swipeStart;swipeStart=null;
+      if(Math.abs(dx)>=9){skipClick=true;setReminderEnabled(dx>0);}
+    });
+    toggle.addEventListener('click',event=>{
+      if(skipClick&&event.detail!==0){skipClick=false;return;}
+      skipClick=false;
+      setReminderEnabled(!reminderEnabled);
+    });
     return rows;
   }
 

@@ -425,3 +425,18 @@ img[src="assets/sauerteig-verhaeltnis.webp"] {object-position:25% center}
   box-sizing:border-box;padding-inline:8px;text-align:center
 }
 .gallery {min-height:calc(100svh - var(--top))}
+
+/* Only number entry is a centered dialog; lists retain their bottom sheet. */
+#choices.weight-choice {
+  position:fixed;inset:auto;left:var(--weight-vv-x,50%);top:var(--weight-vv-y,50%);
+  transform:translate(-50%,-50%);margin:0;
+  width:min(470px,calc(var(--weight-vv-width,100vw) - 24px));max-width:none;
+  max-height:calc(var(--weight-vv-height,100dvh) - 24px);border-radius:26px;overflow:auto;
+}
+#choices.weight-choice[open] {animation:none}
+#choices.weight-choice .choice-sheet {padding:24px}
+#choices.weight-choice .choice-sheet::before {display:none}
+#choices.weight-choice h2 {font-size:clamp(20px,5.5vw,27px);margin:0 36px 18px 0}
+#choices.weight-choice .mass-edit input {min-height:62px;padding:8px 12px;font-size:34px}
+#choices.weight-choice #weight-form .muted:empty {display:none}
+#choices.weight-choice #weight-form .pill {margin-top:20px}

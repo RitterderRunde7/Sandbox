@@ -412,7 +412,25 @@ function dispatchChoice(control,value){
 }
 const choiceSheet=document.querySelector('#choices');
 choiceSheet.addEventListener('click',e=>{if(e.target===choiceSheet)choiceSheet.close()});
-function displaySheet(title,content){
+// iOS shrinks the visual viewport when the keyboard appears.
+function syncWeightViewport(){
+  const v=window.visualViewport;
+  const w=v?.width||window.innerWidth, h=v?.height||window.innerHeight;
+  const s=choiceSheet.style;
+  s.setProperty('--weight-vv-width',w+'px');
+  s.setProperty('--weight-vv-height',h+'px');
+  s.setProperty('--weight-vv-x',((v?.offsetLeft||0)+w/2)+'px');
+  s.setProperty('--weight-vv-y',((v?.offsetTop||0)+h/2)+'px');
+}
+function updateWeightViewport(){
+  if(choiceSheet.open&&choiceSheet.classList.contains('weight-choice'))syncWeightViewport();
+}
+window.visualViewport?.addEventListener('resize',updateWeightViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',updateWeightViewport,{passive:true});
+window.addEventListener('resize',updateWeightViewport,{passive:true});
+function displaySheet(title,content,weight=false){
+  choiceSheet.classList.toggle('weight-choice',weight);
+  if(weight)syncWeightViewport();
   choiceSheet.innerHTML=`<div class="choice-sheet">
     <button class="circle close" aria-label="Schließen" onclick="this.closest('dialog').close()">${ico('Zu')}</button>
     <h2 id="choices-title">${esc(title)}</h2>${content}</div>`;
@@ -432,11 +450,12 @@ function chooseFrom(select,title){
 function editWeight(field,title,unit){
   const round=field.getAttribute('step')==='1';
   displaySheet(title,`<form id="weight-form">
-    <label class="mass-edit"><input type="text" inputmode="${round?'numeric':'decimal'}" aria-label="${esc(title)}" required autocomplete="off" enterkeyhint="done" value="${esc(field.value.replace('.',','))}"><span>${unit}</span></label>
+    <label class="mass-edit"><input type="text" inputmode="${round?'numeric':'decimal'}" aria-label="${esc(title)}" required autofocus autocomplete="off" enterkeyhint="done" value="${esc(field.value.replace('.',','))}"><span>${unit}</span></label>
     <p class="muted" role="alert"></p>
-    <button class="pill" type="submit">Übernehmen</button></form>`);
+    <button class="pill" type="submit">Übernehmen</button></form>`,true);
   const control=choiceSheet.querySelector('input');
-  control.focus();control.select();
+  control.focus({preventScroll:true});control.select();
+  updateWeightViewport();
   choiceSheet.querySelector('form').onsubmit=e=>{
     e.preventDefault();
     const value=Number(control.value.trim().replace(',','.'));
