@@ -48,6 +48,7 @@ function setTheme(dark) {
   button.title = dark ? 'Helle Ansicht' : 'Dunkle Ansicht';
   button.innerHTML+=' '+button.title;
   button.setAttribute('aria-label', button.title);
+  document.querySelector('#footer-theme')?.setAttribute('aria-checked',String(dark));
   setPreference('theme', document.documentElement.dataset.theme);
 }
 
@@ -79,7 +80,7 @@ const labelOf = id => ({Start:'Startseite',Tipps:'Wissen',Setup:'iPhone-Kurzbefe
 const navButton = (id, label = labelOf(id)) => {
   const section = ['Start','Rezepte','Tipps','Backplan','Merkliste','Einkaufsliste'].includes(id);
   const mark = (section && mode===id && (id!=='Rezepte' || cat==='Alle')) || (!section && cat===id);
-  return `<button ${mark?'aria-current="page"':''} onclick="go(${section?`'${id}'`:`'Rezepte','${id}'`})">${esc(label)}</button>`;
+  return `<button data-section="${id}" ${mark?'aria-current="page"':''} onclick="go(${section?`'${id}'`:`'Rezepte','${id}'`})">${esc(label)}</button>`;
 };
 const menuPanel = document.querySelector('#global-menu');
 const searchPanel = document.querySelector('#global-find');
@@ -94,6 +95,12 @@ function navUI() {
     `<div>${navButton('Start')}${navButton('Rezepte','Alle Rezepte')}${sections.map(s=>navButton(s)).join('')}</div>
      <div>${['Merkliste','Einkaufsliste','Backplan','Tipps','Setup'].map(s=>navButton(s)).join('')}</div>`;
   document.body.dataset.mode = mode;
+  if(!document.querySelector('.signature')) app.insertAdjacentHTML('afterend',credits());
+  else document.querySelectorAll('.signature button[data-section]').forEach(button=>{
+    const current=button.dataset.section===(cat==='Setup'?'Setup':mode);
+    if(current)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
   document.title=(mode==='Start'?'':labelOf(mode)+' · ')+'Pizza, Brot & mehr · by John';
 }
 function showMenu() {
@@ -189,7 +196,6 @@ const editions = [
   ['erdbeere','Erdbeerkuchen','Sommer. Stück für Stück.','Erdbeerkuchen mit klarem Tortenguss','Alle Kuchen'],
   ['basilikum','Pesto','Ein bisschen Genua für zu Hause.','Basilikum-Pesto Genovese Style','Zur Küche']
 ];
-let feature = 0;
 const preferredLayout = () => readPreference('layout') === 'list' ? 'list' : 'grid';
 let galleryView = 'cards';
 function openFeature(id) {
@@ -200,7 +206,8 @@ function credits() {
     <div class="signature-name"><strong>Pizza, Brot &amp; mehr</strong><span>by John</span></div>
     <button aria-label="Nach oben" onclick="window.scrollTo({top:0,behavior:reducedPanelMotion.matches?'instant':'smooth'})"><span>Nach oben</span> ${ico('Oben')}</button>
     </div><nav aria-label="Weitere Bereiche">${['Rezepte','Merkliste','Einkaufsliste','Backplan','Tipps','Setup'].map(s=>navButton(s)).join('')}
-    <button onclick="newTimer()">Timer</button></nav></div></footer>`;
+    <button onclick="newTimer()">Timer</button>
+    <button id="footer-theme" role="switch" aria-checked="${document.documentElement.dataset.theme==='dark'}" onclick="setTheme(this.getAttribute('aria-checked')!=='true')">${ico('Mond')} Nachtmodus<span aria-hidden="true"></span></button></nav></div></footer>`;
 }
 function frontPage(){
   const count=data.filter(r=>r.ing.length).length;
@@ -223,9 +230,7 @@ function frontPage(){
           ${artwork(art,n===0)}
         </button>${movieToggle(art)}
       </section>`;
-    }).join('')}</div>
-    ${highlights()}${credits()}`;
-  connectReel();
+    }).join('')}</div>`;
   connectMovies();
   connectFrontMotion();
 }
@@ -235,7 +240,7 @@ function frontPage(){
 function connectFrontMotion(){
   if(reducedPanelMotion.matches || !window.IntersectionObserver) return;
   const targets=app.querySelectorAll(
-    '.campaign:not(:first-child) :is(.campaign-copy,.artwork,.film-toggle),.reel-heading,.reel-track,.reel-controls'
+    '.campaign:not(:first-child) :is(.campaign-copy,.artwork,.film-toggle)'
   );
   const observer=new IntersectionObserver(entries=>{
     for (const {target,isIntersecting,boundingClientRect:box} of entries) {
@@ -261,76 +266,8 @@ function connectFrontMotion(){
   pageCleanups.push(stop);
 }
 
-// Scroll-snap keeps the picture rail usable by swipe, keyboard or click, without auto-play.
-const highlightsList = [
-  'Bienenstich mit Vanillecreme','Pizza Pan Amerikanisch (4h30m)','Rosinenbrötchen (2h)',
-  'Udon Nudeln (gebraten)','Saftiger Schokokuchen mit Glasur','Calzone'
-];
-function highlights() {
-  const ids=highlightsList.map(name=>data.findIndex(r=>r.name===name)).filter(id=>id>=0);
-  if(!ids.length) return '';
-  return `<section class="reel" aria-labelledby="reel-heading" aria-roledescription="Karussell">
-    <div class="frame reel-heading"><h2 id="reel-heading">Die Highlights.</h2>${navButton('Rezepte','Alle Rezepte')}</div>
-    <div class="reel-track">${ids.map((i,n)=>{
-      const d=data[i];
-      return `<button class="reel-item" onclick="openFeature(${i})" aria-label="${esc(d.name)}">
-        <img src="${d.pic}" loading="lazy" alt="">
-        <span class="reel-copy"><small>${esc(d.cat)}</small><strong>${esc(titleParts(d).title)}</strong><span>Zum Rezept ${ico('Weiter')}</span></span>
-      </button>`;
-    }).join('')}</div>
-    <div class="reel-controls">
-      <button class="circle prev" aria-label="Vorheriges Rezept">${ico('Zurück')}</button>
-      <div class="dots">${ids.map((id,n)=>`<button aria-label="${esc(data[id].name)} anzeigen" aria-pressed="${n===feature}"></button>`).join('')}</div>
-      <button class="circle next" aria-label="Nächstes Rezept">${ico('Weiter')}</button>
-      <button class="circle play" aria-label="Diashow starten">${ico('Play')}</button>
-    </div>
-  </section>`;
-}
-let disconnectReel;
-function connectReel(){
-  const reel=app.querySelector('.reel');
-  if(!reel)return;
-  const track=reel.querySelector('.reel-track'), play=reel.querySelector('.play');
-  const slides=[...track.children],dots=[...reel.querySelectorAll('.dots button')];
-  let auto, current=feature%slides.length;
-  const position=k=>slides[k].offsetLeft-slides[0].offsetLeft;
-  const show=(n,animate=true)=>{
-    current=(n+slides.length)%slides.length;
-    track.scrollTo({left:position(current),behavior:animate&&!reducedPanelMotion.matches?'smooth':'instant'});
-  };
-  function setPlay(active) {
-    clearInterval(auto);
-    auto=active?setInterval(()=>show(current+1),5200):null;
-    play.setAttribute('aria-label',active?'Diashow anhalten':'Diashow starten');
-    play.innerHTML=ico(active?'Pause':'Play');
-  }
-  play.onclick=()=>setPlay(!auto);
-  dots.forEach((dot,k)=>dot.onclick=()=>show(k));
-  reel.querySelector('.prev').onclick=()=>show(current-1);
-  reel.querySelector('.next').onclick=()=>show(current+1);
-  track.addEventListener('keydown',e=>{
-    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();
-    show(current+(e.key==='ArrowRight'?1:-1));
-    slides[current].focus({preventScroll:true});
-  });
-  const align=()=>show(current,false);
-  window.addEventListener('resize',align);
-  track.addEventListener('pointerdown',()=>setPlay(false),{passive:true});
-  track.addEventListener('scroll',()=>{
-    if(!track.isConnected || slides.length<2)return;
-    const k=Math.round(track.scrollLeft/position(1));
-    if(k<0||k>=slides.length||k===feature||!Number.isFinite(k))return;
-    current=feature=k;
-    dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===k)));
-  },{passive:true});
-  align();
-  disconnectReel=()=>{clearInterval(auto);window.removeEventListener('resize',align);disconnectReel=null};
-}
-
 function home(){
   stopRecipeTransition();
-  disconnectReel?.();
   disposeExperience();
   recipeReturn = null;
   idx = -1;

@@ -2344,8 +2344,8 @@ const data=[
       "Das Waffeleisen vorheizen und beide Seiten dünn einfetten. Mit mittlerer Hitze anfangen und erstmal nur eine kleine Portion Teig in die Mitte geben. Die Banane bräunt recht schnell, deshalb lohnt sich eine Probewaffel.",
       "Lass das Eisen geschlossen, bis deutlich weniger Dampf rauskommt. Dann vorsichtig öffnen und die Waffel rausnehmen, wenn sie goldbraun und durchgebacken ist. Kurz aufs Gitter legen, damit sie sich beim Abkühlen etwas festigt."
     ],
-    "pic": "assets/waffeln-banane.webp",
-    "alt": "Goldbraune Bananenwaffeln mit ein paar Bananenscheiben",
+    "pic": "assets/waffeln-banane.hd.webp",
+    "alt": "Goldbraune Herzwaffeln mit Banane im Teig, eine davon aufgebrochen",
     "hint": ""
   },
   {
@@ -2907,7 +2907,7 @@ data.push(...[
     "cat": "Kuchen",
     "n": 1,
     "g": 1841,
-    "pic": "assets/russischer-zupfkuchen.jpg",
+    "pic": "assets/russischer-zupfkuchen.hd.webp",
     "stepPhotos": {
       "2": {
         "src": "assets/russischer-zupfkuchen-schritt-2.svg",
@@ -3052,7 +3052,7 @@ data.push(...[
     "cat": "Kuchen",
     "n": 1,
     "g": 1585,
-    "pic": "assets/erdbeerkuchen.jpg",
+    "pic": "assets/erdbeerkuchen.hd.webp",
     "stepPhotos": {
       "0": {
         "src": "assets/bienenstich-schritt-2.svg",
@@ -3235,7 +3235,7 @@ data.push(...[
     "cat": "Kuchen",
     "n": 1,
     "g": 2062.2,
-    "pic": "assets/mandarinen-kaesekuchen.jpg",
+    "pic": "assets/mandarinen-kaesekuchen.hd.webp",
     "stepPhotos": {
       "4": {
         "src": "assets/mandarinen-kaesekuchen-schritt-4.svg",
@@ -3373,8 +3373,8 @@ data.push(...[
     "cat": "Kuchen",
     "n": 1,
     "g": 915,
-    "pic": "assets/marmorkuchen.webp",
-    "cutPic": "assets/marmorkuchen-anschnitt.webp",
+    "pic": "assets/marmorkuchen.hd.webp",
+    "cutPic": "assets/marmorkuchen-anschnitt.hd.webp",
     "stepPhotos": {
       "1": {
         "src": "assets/marmorkuchen-schritt-1.svg",
@@ -3509,8 +3509,8 @@ data.push(...[
     "cat": "Kuchen",
     "n": 1,
     "g": 1457,
-    "pic": "assets/schokokuchen.webp",
-    "cutPic": "assets/schokokuchen-anschnitt.webp",
+    "pic": "assets/schokokuchen.hd.webp",
+    "cutPic": "assets/schokokuchen-anschnitt.hd.webp",
     "stepPhotos": {
       "2": {
         "src": "assets/schokokuchen-schritt-2.svg",
@@ -3697,8 +3697,8 @@ data.push(...[
     "cat": "Kuchen",
     "n": 1,
     "g": 1528,
-    "pic": "assets/bienenstich.webp",
-    "cutPic": "assets/bienenstich-anschnitt.webp",
+    "pic": "assets/bienenstich.hd.webp",
+    "cutPic": "assets/bienenstich-anschnitt.hd.webp",
     "stepPhotos": {
       "2": {
         "src": "assets/bienenstich-schritt-2.svg",
@@ -3718,8 +3718,8 @@ data.push({
   "g": 1438,
   "alt": "Angeschnittener Zitronenkuchen mit dünnem Zitronenguss und einem Stück auf dem Teller",
   "cutAlt": "Anschnitt des Zitronenkuchens mit hellgelber Krume und weißem Guss",
-  "pic": "assets/zitronenkuchen.webp",
-  "cutPic": "assets/zitronenkuchen-anschnitt.webp",
+  "pic": "assets/zitronenkuchen.hd.webp",
+  "cutPic": "assets/zitronenkuchen-anschnitt.hd.webp",
   "bakeTimes": {
     "12": "28-35min",
     "18": "35-42min",
@@ -3846,8 +3846,8 @@ data.push({
   name: 'Calzone',
   calzone: true,
   hint: '',
-  pic: "assets/calzone.webp",
-  alt: 'Goldbraune, geschlossene frittierte Calzonen',
+  pic: "assets/calzone.hd.webp",
+  alt: 'Goldbraune, frittierte Calzone mit geschlossenem Rand',
   steps: [...calzoneBase.steps.slice(0, -1), calzoneFryStep],
   notes: [
     'Mehl, Wasser, Salz, Hefe und nach Wunsch Olivenöl etwa 14 Minuten kneten. Den Teig ein paar Mal dehnen und falten, rund schleifen und abgedeckt 60 Minuten bei 22 °C gehen lassen.',
@@ -3861,15 +3861,15 @@ data.push({
 const cakeCuts = {
   "Russischer Zupfkuchen": {
     "cutAlt": "Anschnitt des Zupfkuchens mit heller Quarkfüllung und dunklem Kakaoteig",
-    "cutPic": "assets/russischer-zupfkuchen-anschnitt.webp"
+    "cutPic": "assets/russischer-zupfkuchen-anschnitt.hd.webp"
   },
   "Erdbeerkuchen mit klarem Tortenguss": {
     "cutAlt": "Anschnitt mit Biskuitboden, Vanillepudding und Erdbeeren unter klarem Tortenguss",
-    "cutPic": "assets/erdbeerkuchen-anschnitt.webp"
+    "cutPic": "assets/erdbeerkuchen-anschnitt.hd.webp"
   },
   "Mandarinen-Käsekuchen": {
     "cutAlt": "Anschnitt mit Mandarinen in der Käsefüllung und Mandarinen unter klarem Guss",
-    "cutPic": "assets/mandarinen-kaesekuchen-anschnitt.webp"
+    "cutPic": "assets/mandarinen-kaesekuchen-anschnitt.hd.webp"
   }
 };
 for (const recipe of data) {
@@ -4002,6 +4002,11 @@ function calzoneControls() {
 function setCalzoneMethod(method) {
   if (calzoneMethod === method) return;
   calzoneMethod = method;
+  const photo = recipePhoto(data[idx]);
+  app.querySelectorAll('.hero-art img, .side-photo img').forEach(img => {
+    img.src = photo.pic;
+    img.alt = photo.alt;
+  });
   document.querySelectorAll('[data-calzone-method]').forEach(button => {
     const active = button.dataset.calzoneMethod === method;
     button.classList.toggle('active', active);
@@ -5093,10 +5098,11 @@ function removeSavedRecipe(index) {
 
 let screenWakeLock = null;
 let screenWakeLockPending = false;
+let wakeRetryAfter = 0;
 
 function shouldKeepScreenAwake() {
   return document.visibilityState === 'visible' &&
-    (idx >= 0 || mode === 'Merkliste' || mode === 'Backplan');
+    (idx >= 0 ? data[idx]?.ing.length > 0 : mode === 'Einkaufsliste' || mode === 'Backplan');
 }
 
 async function syncScreenWakeLock() {
@@ -5104,6 +5110,7 @@ async function syncScreenWakeLock() {
   if (!wakeLock) return;
 
   if (!shouldKeepScreenAwake()) {
+    wakeRetryAfter = 0;
     const currentLock = screenWakeLock;
     screenWakeLock = null;
     await currentLock?.release().catch(() => {});
@@ -5117,19 +5124,28 @@ async function syncScreenWakeLock() {
     if (shouldKeepScreenAwake()) {
       screenWakeLock = acquiredLock;
       acquiredLock.addEventListener('release', () => {
-        if (screenWakeLock === acquiredLock) screenWakeLock = null;
+        if (screenWakeLock !== acquiredLock) return;
+        screenWakeLock = null;
+        if (shouldKeepScreenAwake()) setTimeout(syncScreenWakeLock, 750);
       }, {once: true});
     } else {
       acquiredLock.release().catch(() => {});
     }
   } catch {
-    // The browser or operating system may deny a wake lock.
+    // Retry on a subsequent user gesture if the browser declined the request.
+    wakeRetryAfter = Date.now() + 1200;
   } finally {
     screenWakeLockPending = false;
   }
 }
 
 document.addEventListener('visibilitychange', syncScreenWakeLock);
+window.addEventListener('pageshow', syncScreenWakeLock);
+function retryWakeLock() {
+  if (!screenWakeLock && shouldKeepScreenAwake() && Date.now() >= wakeRetryAfter) syncScreenWakeLock();
+}
+document.addEventListener('pointerup', retryWakeLock, {passive:true});
+document.addEventListener('keydown', retryWakeLock);
 
 const recipeCategories = ['Pizza','Brot','Brötchen','Süßes','Kuchen','Küche','Wissen','Setup'];
 
@@ -5354,7 +5370,7 @@ function animateRecipeScenes(grid, hero, returning) {
 
 function writeRecipeHistory(push = false) {
   const state = {
-    design: 4, mode, cat, q, feature, shelf: shelfIndex, view: galleryView, panel: activePanel, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
+    design: 4, mode, cat, q, shelf: shelfIndex, view: galleryView, panel: activePanel, index: idx, scroll: window.scrollY, origin: recipeReturn ?? null,
     settings: idx >= 0 ? currentRecipeSettings() : null,
     saved: idx >= 0 && openSavedEntry ? JSON.stringify(openSavedEntry.settings ?? null) : null
   };
@@ -5394,7 +5410,6 @@ function restoreRecipeHistory(state) {
     cat === state.cat && q === state.q;
   const alreadyOnGrid = previousIndex === -1 && mode === state.mode &&
     cat === state.cat && q === state.q && app.querySelector('#tiles');
-  feature = state.feature ?? 0;
   shelfIndex = state.shelf ?? 0;
   galleryView = state.view ?? (state.q || state.origin ? preferredLayout() : 'cards');
   mode = state.mode;
@@ -5423,7 +5438,6 @@ function restoreRecipeHistory(state) {
 
 function openRecipe(i, settings, savedEntry = null, recordHistory = true, fromFeature = false) {
   if (recordHistory) writeRecipeHistory();
-  disconnectReel?.();
   disposeExperience();
   activePanel = "options";
   stopRecipeTransition();
@@ -6173,10 +6187,10 @@ function render(){
       <div class="title-line"><h2>Zutaten.</h2><output id="gathered"></output></div><div id="ingredients"></div>
     </section>`:''}
     ${d.steps.length?`<section id="route" tabindex="-1" class="panel">
-      <div class="title-line"><h2>Fahrplan.</h2><button class="text-btn" id="step-view" onclick="switchStepView()"></button></div>${d.name==="Pizza Biga (24h)"?bigaPanel():""}<progress aria-label="Erledigte Schritte" id="progress" max="${d.steps.filter((_,index)=>activeRecipeStep(d,index)).length}" value="${recipeProgress(d)}"></progress><div id="steps">${recipeStepMarkup(d)}</div><div id="step-nav"></div></section>`:''}
-    <section id="method" tabindex="-1" class="panel">
-      <h2>${d.cat==='Setup'?'Anleitung.':d.cat==='Wissen'?'Notizen.':'Zubereitung.'}</h2>${d.name==='Anstellgut (ASG)'?starterGuideMarkup():d.name==='Sauerteig Verhältnis'?sourdoughRatioMarkup():d.name==='Weitere Notizen'?kitchenNotesMarkup():d.name==='Mehlsorten'?flourGuideMarkup():d.sourdoughGuide?sourdoughGuideMarkup(d):d.calzone?`${recipeNotesMarkup(d)}<div id="calzone-preparation">${calzonePreparationMarkup()}</div>`:hasRollStockgareChoice(d)?`<div id="stockgare-notes">${recipeNotesMarkup(d)}</div>`:d.briocheVariants?`<div id="brioche-notes">${recipeNotesMarkup(d)}</div>`:d.filling?`<div id="filling-notes">${recipeNotesMarkup(d)}</div>`:d.pesto?`<div id="pesto-notes">${recipeNotesMarkup(d)}</div>`:(d.iphoneGuide||d.notes.length)?recipeNotesMarkup(d):''}${d.cutPic?`<img class="cake-cut" src="${d.cutPic}" alt="${esc(d.cutAlt)}" loading="lazy">`:''}${d.guide?`<img src="${d.guide}" alt="Gelungene und krisselige Ganache im Vergleich" style="width:100%;height:auto;border-radius:8px;margin-top:12px">`:""}</section>
-  ${workEnd(d,readOnly)}${credits()}`;
+      <div class="title-line"><h2>Fahrplan.</h2></div>${d.name==="Pizza Biga (24h)"?bigaPanel():""}<progress aria-label="Erledigte Schritte" id="progress" max="${d.steps.filter((_,index)=>activeRecipeStep(d,index)).length}" value="${recipeProgress(d)}"></progress><div id="steps" class="overview">${recipeStepMarkup(d)}</div></section>`:''}
+    <section id="method" aria-label="${d.cat==='Wissen'?'Notizen':'Anleitung'}" tabindex="-1" class="panel">
+      ${readOnly?`<h2>${d.cat==='Setup'?'Anleitung.':'Notizen.'}</h2>`:''}${d.name==='Anstellgut (ASG)'?starterGuideMarkup():d.name==='Sauerteig Verhältnis'?sourdoughRatioMarkup():d.name==='Weitere Notizen'?kitchenNotesMarkup():d.name==='Mehlsorten'?flourGuideMarkup():d.sourdoughGuide?sourdoughGuideMarkup(d):d.calzone?`${recipeNotesMarkup(d)}<div id="calzone-preparation">${calzonePreparationMarkup()}</div>`:hasRollStockgareChoice(d)?`<div id="stockgare-notes">${recipeNotesMarkup(d)}</div>`:d.briocheVariants?`<div id="brioche-notes">${recipeNotesMarkup(d)}</div>`:d.filling?`<div id="filling-notes">${recipeNotesMarkup(d)}</div>`:d.pesto?`<div id="pesto-notes">${recipeNotesMarkup(d)}</div>`:(d.iphoneGuide||d.notes.length)?recipeNotesMarkup(d):''}${d.cutPic?`<img class="cake-cut" src="${d.cutPic}" alt="${esc(d.cutAlt)}" loading="lazy">`:''}${d.guide?`<img src="${d.guide}" alt="Gelungene und krisselige Ganache im Vergleich" style="width:100%;height:auto;border-radius:8px;margin-top:12px">`:""}</section>
+  ${workEnd(d,readOnly)}`;
   if (d.ing.length) amounts();
   bindDetailView();
   tick();
@@ -6665,22 +6679,92 @@ function validateTimerDuration(){
   timerForm.querySelector('[type=submit]').disabled=!(minutes > 0 && Number.isFinite(minutes * 60000));
 }
 
-function chooseTimerDuration(initialMinutes, maxMinutes, manual = false) {
-  const initial = Math.round(initialMinutes);
-  const hourCount = Math.max(168, Math.ceil(maxMinutes / 60) + 1);
-  timerForm.querySelector('.timer-duration-fields').hidden = manual;
-  timerManualMinutes.closest('label').hidden = !manual;
-  timerManualMinutes.disabled = !manual;
-  timerManualMinutes.value = String(initialMinutes);
-  timerDurationHours.innerHTML = Array.from({length: hourCount + 1}, (_, h) =>
-    `<option value="${h}">${String(h).padStart(2, '0')}</option>`).join('');
-  timerDurationMinutes.innerHTML = Array.from({length: 60}, (_, m) =>
-    `<option value="${m}">${String(m).padStart(2, '0')}</option>`).join('');
-  timerDurationHours.value = String(Math.floor(initial / 60));
-  timerDurationMinutes.value = String(initial % 60);
+// Keep taps as numeric entry. A vertical drag changes just the touched column
+// and never needs the keyboard or a platform-specific picker.
+function setTimerColumn(field, value, editing=false) {
+  const max=Number(field.getAttribute('aria-valuemax'));
+  const next=Math.min(max,Math.max(0,Math.trunc(value)||0));
+  field.value=editing ? String(next) : String(next).padStart(2,'0');
+  field.setAttribute('aria-valuenow',String(next));
   validateTimerDuration();
+}
+function bindTimerColumn(field) {
+  let drag=null, ignoreTap=false;
+  field.addEventListener('keydown',event=>{
+    const value=Number(field.value);
+    const next={ArrowUp:value+1,ArrowDown:value-1,PageUp:value+10,PageDown:value-10,Home:0,End:Number(field.getAttribute('aria-valuemax'))};
+    if(!Object.hasOwn(next,event.key))return;
+    event.preventDefault();
+    setTimerColumn(field,next[event.key]);
+    field.select();
+  });
+  field.addEventListener('input',()=>{
+    const digits=field.value.replace(/\D/g,'');
+    if(!digits) {
+      field.value='';
+      field.setAttribute('aria-valuenow','0');
+    } else {
+      field.value=digits;
+      const limit=Number(field.getAttribute('aria-valuemax'));
+      if(+digits>limit)field.value=String(limit);
+      field.setAttribute('aria-valuenow',String(Number(field.value)));
+    }
+  });
+  field.addEventListener('blur',()=>setTimerColumn(field,field.value));
+  field.addEventListener('pointerdown',event=>{
+    if(event.button!==0||!event.isPrimary)return;
+    event.preventDefault();
+    ignoreTap=false;
+    drag={id:event.pointerId,y:event.clientY,start:Number(field.value),moved:false};
+    if(field.hasPointerCapture?.(event.pointerId)===false && event.isTrusted)field.setPointerCapture(event.pointerId);
+  });
+  const move=event=>{
+    if(event.pointerId!==drag?.id)return;
+    const dy=drag.y-event.clientY;
+    if(!drag.moved && Math.abs(dy)<7)return;
+    if(!drag.moved) {
+      drag.moved=true;
+      field.classList.add('scrubbing');
+      if(timerForm.contains(document.activeElement))document.activeElement.blur();
+    }
+    const distance=Math.abs(dy);
+    const delta=Math.round(Math.min(distance,100)/10 + Math.max(0,distance-100)/5);
+    setTimerColumn(field,drag.start+Math.sign(dy)*delta);
+  };
+  field.addEventListener('pointermove',move);
+  function finish(event){
+    if(event.pointerId!==drag?.id)return;
+    if(event.type==='pointerup')move(event);
+    else if(drag.moved)setTimerColumn(field,drag.start);
+    ignoreTap=drag.moved;
+    drag=null;
+    field.classList.remove('scrubbing');
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])field.addEventListener(type,finish);
+  field.addEventListener('click',event=>{
+    event.preventDefault();
+    if(ignoreTap && event.detail!==0)return;
+    field.focus({preventScroll:true});
+    field.select();
+  });
+}
+[ timerDurationHours, timerDurationMinutes ].forEach(bindTimerColumn);
+
+function chooseTimerDuration(initialMinutes, maxMinutes, manual = false) {
+  const initial=Math.round(initialMinutes);
+  const hourCount=Math.max(168,Math.ceil(maxMinutes/60)+1);
+  timerForm.querySelector('.timer-duration-fields').hidden=manual;
+  timerForm.querySelector('#timer-gesture').hidden=manual;
+  timerManualMinutes.closest('label').hidden= !manual;
+  timerManualMinutes.disabled= !manual;
+  timerManualMinutes.value=String(initialMinutes);
+  timerDurationHours.setAttribute('aria-valuemax',String(hourCount));
+  timerDurationHours.maxLength=String(hourCount).length;
+  timerDurationMinutes.setAttribute('aria-valuemax','59');
+  setTimerColumn(timerDurationHours,Math.floor(initial/60));
+  setTimerColumn(timerDurationMinutes,initial%60);
   timerDurationDialog.showModal();
-  if (manual) timerManualMinutes.select();
+  timerForm.querySelector('h2').focus({preventScroll:true});
 }
 
 timerForm.addEventListener('input', validateTimerDuration);
@@ -6691,13 +6775,26 @@ timerForm.addEventListener('submit', event => {
   if (!Number.isFinite(minutes * 60000) || minutes <= 0) return;
   timerDurationDialog.close();
   start(minutes);
+  const footer=document.querySelector('.signature-top').getBoundingClientRect();
+  if (footer.top < innerHeight+38) {
+    window.scrollBy({top:footer.top-innerHeight-48,behavior:reducedPanelMotion.matches?'instant':'smooth'});
+  }
 });
 document.querySelector('#timer-duration-cancel').addEventListener('click', () => timerDurationDialog.close());
 
 function listenForPanelSwipe(panel, swipeButtons, isEnabled, onSwipe, vertical = false) {
   let swipe = null;
+  let suppressClickUntil = 0;
+  // iOS may send a synthesized click after releasing a horizontal swipe.
+  panel.addEventListener('click', event => {
+    if (event.detail && performance.now()<suppressClickUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  },true);
   const reset = () => { swipe = null; };
   panel.addEventListener('pointerdown', event => {
+    suppressClickUntil = 0;
     const button = event.target.closest('button');
     if (!isEnabled() || !event.isPrimary || event.button !== 0 ||
         (button && !swipeButtons.includes(button))) return;
@@ -6709,6 +6806,7 @@ function listenForPanelSwipe(panel, swipeButtons, isEnabled, onSwipe, vertical =
     const dy = event.clientY - swipe.y;
     reset();
     if (!isEnabled()) return;
+    if (Math.abs(dx) >= 40 || (vertical && Math.abs(dy) >= 40)) suppressClickUntil = performance.now()+450;
     if (vertical && Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx)) onSwipe(dy > 0 ? 'down' : 'up');
     else if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) onSwipe(dx > 0 ? 'right' : 'left');
   };
@@ -6984,7 +7082,7 @@ function playTimerSound(action) {
 function createBakePlanner() {
   const key = 'johnBakePlan';
   const minute = 60000;
-  const colors = ['#ff983e', '#22c3ab', '#f96d91', '#9994ff', '#94ce50'];
+  const colors = ['var(--plan-blue)', 'var(--plan-sage)', 'var(--plan-plum)', 'var(--plan-clay)', 'var(--plan-slate)'];
   const plans = readStoredArray(key) || [];
   const clock = new Intl.DateTimeFormat('de-DE', {hour:'2-digit', minute:'2-digit'});
   const calendar = new Intl.DateTimeFormat('de-DE', {weekday:'long', day:'numeric', month:'long'});
@@ -7219,6 +7317,7 @@ function createBakePlanner() {
   const reminderPhoto = document.querySelector('#bake-reminder-photo');
   const reminderTime = document.querySelector('#bake-reminder-time');
   const reminderStep = document.querySelector('#bake-reminder-step');
+  const reminderOpen = document.querySelector('#bake-reminder-open');
   const reminderDone = document.querySelector('#bake-reminder-done');
   const reminderMinimize = document.querySelector('#bake-reminder-minimize');
   const reminderPeek = document.querySelector('#bake-reminder-peek');
@@ -7232,7 +7331,7 @@ function createBakePlanner() {
   let pendingReminder;
   let reminderDocked = false;
   let dockedFromMinimized = false;
-  const reminderSwipe = listenForPanelSwipe(reminder, [reminderPeek, reminderTab],
+  const reminderSwipe = listenForPanelSwipe(reminder, [reminderPeek, reminderTab, reminderOpen],
     () => !reminder.hidden, direction => {
       if (direction === 'up' && (reminderMinimized || reminderDocked)) openReminder();
       else if (direction === 'left' && reminderDocked) {
@@ -7295,6 +7394,13 @@ function createBakePlanner() {
     }
   }
 
+  reminder.addEventListener('click', event => {
+    if (reminderMinimized || reminderDocked || reminder.hidden) return;
+    if (event.target.closest('button:not(#bake-reminder-open)')) return;
+    if (!nextReminder) return;
+    collapseReminder(true);
+    go('Backplan');
+  });
   reminderMinimize.addEventListener('click', () => {
     collapseReminder(true);
     reminderTab.focus({preventScroll:true});
@@ -7455,7 +7561,7 @@ function createBakePlanner() {
     reminder.classList.toggle('is-docked', reminderDocked);
     reminder.classList.toggle('is-minimized', reminderMinimized);
     reminderDone.hidden = reminderDocked || reminderMinimized;
-    reminderMinimize.hidden = reminderDone.hidden;
+    reminderOpen.hidden = reminderMinimize.hidden = reminderDone.hidden;
     reminderPeek.hidden = !reminderDocked;
     reminderTab.hidden = !reminderMinimized;
 
@@ -7543,25 +7649,27 @@ function createBakePlanner() {
       const heading = day !== previousDay ? `<li class="bake-day">${esc(day)}</li>` : '';
       previousDay = day;
       const accent = colors[row.group % colors.length];
+      const {title, time: recipeTime} = titleParts(recipe);
+      const recipeLabel = [title,recipeTime].filter(Boolean).join(' · ');
       const canStart = !row.checked && !shownStarts.has(row.group) &&
         !executionAnchor(plan, phases(recipe, entry, plan));
       const start = canStart ? `<li class="bake-event bake-start" style="--phase-color:${accent}">
         <span></span><button type="button" class="bake-event-card" data-bake-start="${row.group}">
-          <span><strong class="bake-recipe-name">${esc(recipe.name)}</strong><span class="bake-event-step">Starten</span></span>
-          <span aria-hidden="true">▶</span>
+          <span><strong class="bake-recipe-name">${esc(recipeLabel)}</strong><span class="bake-event-step">Starten</span></span>
+          <span class="bake-play">${ico('Play')}</span>
         </button>
       </li>` : '';
       if (canStart) shownStarts.add(row.group);
-      const time = row.completedAt
-        ? (row.inferred ? 'Mit abgehakt ' : 'Erledigt ') + clock.format(row.completedAt)
-        : row.inProgress ? 'Bis ' + clock.format(stepActionTime(row)) : timeRange(row.earliest, row.latest);
+      const status = row.completedAt ? (row.inferred ? 'Mit abgehakt' : 'Erledigt') : row.inProgress ? 'Bis' : '';
+      const time = row.completedAt ? clock.format(row.completedAt)
+        : row.inProgress ? clock.format(stepActionTime(row)) : timeRange(row.earliest, row.latest);
       const duration = row.range ? row.range.map(durationText).filter((value,i,all) => i === 0 || value !== all[0]).join(' bis ')
         : 'Dauer offen';
       return heading + start + `<li class="bake-event${row.checked ? ' done' : ''}${row === next ? ' next' : ''}" style="--phase-color:${accent}">
-        <time>${esc(time)}</time>
+        <time>${status?`<span>${esc(status)}</span> `:''}${esc(time)}</time>
         <div class="bake-event-card" data-bake-check-card>
           <span>
-            <strong class="bake-recipe-name">${esc(recipe.name)}</strong>
+            <strong class="bake-recipe-name">${esc(recipeLabel)}</strong>
             <span class="bake-event-step">${bakingHelpMarkup(bakingStepLabel(row.name))}</span>
             <small>${esc(duration)}${row.note ? ` · ${bakingHelpMarkup(row.note.trim(), row.name)}` : ''}</small>
             <small>${esc(savedSummary(recipe,entry.settings))}</small>
@@ -7574,7 +7682,7 @@ function createBakePlanner() {
       ${storageMessage ? `<p role="status">${esc(storageMessage)}</p>` : ''}
       ${conflicts.length ? `<div class="panel bake-conflict"><strong>Möglicher Ofenkonflikt</strong><ul>${conflicts.map(pair => `<li>${esc(pair)} brauchen im selben Zeitfenster unterschiedliche Ofeneinstellungen.</li>`).join('')}</ul></div>` : ''}
       ${missing ? '<p class="muted">Schritte mit offener Dauer liegen vorläufig ohne Zeitpuffer im Plan. Du kannst die Minuten unter „Zeiten anpassen“ ergänzen.</p>' : ''}
-      ${rows.length ? `<h3>Zeitstrahl</h3>${rows.some(row => row.earliest !== row.latest) ? '<p class="muted">Bei flexiblen Zeiten zeigt der Zeitstrahl den frühesten und spätesten möglichen Start.</p>' : ''}<ol class="bake-timeline">${rendered}</ol>` : '<p class="muted">Wähle ein Rezept und lege fest, wann es fertig sein soll. Für Rezepte ohne Phasen kannst du eigene Schritte hinzufügen.</p>'}
+      ${rows.length ? `<h2>Zeitstrahl</h2>${rows.some(row => row.earliest !== row.latest) ? '<p class="muted">Bei flexiblen Zeiten zeigt der Zeitstrahl den frühesten und spätesten möglichen Start.</p>' : ''}<ol class="bake-timeline">${rendered}</ol>` : '<p class="muted">Wähle ein Rezept und lege fest, wann es fertig sein soll. Für Rezepte ohne Phasen kannst du eigene Schritte hinzufügen.</p>'}
       ${rows.length && !next ? '<p role="status">Alle geplanten Schritte erledigt.</p>' : ''}`;
     return rows;
   }
@@ -7591,15 +7699,21 @@ function createBakePlanner() {
       ? calendar.format(finish) + ' · ' + timeRange(finish, latestFinish)
       : timeRange(finish, latestFinish));
     return `<article class="panel bake-plan-card" style="--phase-color:${colors[group % colors.length]}">
-      <div class="recipe-heading"><h3>${esc(recipe.name)}</h3><button type="button" data-bake-remove="${group}" aria-label="${esc(recipe.name)} aus dem Backplan entfernen">×</button></div>
-      <small>${esc(savedSummary(recipe,entry.settings))}</small>
+      <div class="recipe-heading">
+        <img src="${esc(recipe.pic)}" width="54" height="54" loading="lazy" alt="">
+        <div><h3>${esc(titleParts(recipe).title)}</h3>
+          <small>${esc([titleParts(recipe).time,savedSummary(recipe,entry.settings)].filter(Boolean).join(' · '))}</small>
+        </div>
+        <button type="button" class="circle" data-bake-remove="${group}" aria-label="${esc(recipe.name)} aus dem Backplan entfernen">${ico('Zu')}</button>
+      </div>
       <label>${anchor ? 'Gewünschte Fertigzeit' : 'Fertig am'}<input type="datetime-local" data-bake-target="${group}" value="${esc(plan.target)}"></label>
       ${anchor ? `<p>${finish ? 'Voraussichtlich fertig ' + esc(finishText) : 'Fertig ' + esc(calendar.format(anchor) + ' · ' + clock.format(anchor))} Uhr</p>`
-        : `<div class="bake-shift"><label>Offene Schritte verschieben (Minuten)<input type="number" min="-10080" max="10080" step="1" value="20"></label>
+        : `<div class="bake-shift"><span>Offene Schritte verschieben</span>
+      <label><input aria-label="Verschiebung in Minuten" type="number" min="-10080" max="10080" step="1" value="20"><span>Min.</span></label>
       <button type="button" data-bake-shift="${group}">Verschieben</button></div>`}
       ${recipe.name === 'Brötchen (9h & 16h)' ? `<label>Stockgare<select class="yeast-select" data-bake-cold="${group}">
         <option value="0">9 h bei Raumtemperatur</option><option value="1" ${(plan.cold ?? (entry.settings?.rollStockgareCold !== false)) ? 'selected' : ''}>16 h im Kühlschrank</option></select></label>` : ''}
-      <details class="bake-settings" data-group="${group}"><summary>Zeiten anpassen</summary>
+      <details class="bake-settings" data-group="${group}"><summary>${ico('Setup')} Zeiten anpassen ${ico('Unten')}</summary>
         ${steps.map(step => `<label>${esc(step.name)} (Minuten)<input type="number" min="0" max="10080" step="any"
           data-bake-duration="${group}" data-phase="${step.id}" value="${plan.durations[step.id] ?? ''}"
           placeholder="${step.range ? esc(step.range.map(durationText).filter((value,i,all) => i === 0 || value !== all[0]).join(' bis ')) : 'Dauer offen'}"></label>`).join('')}
@@ -7626,7 +7740,8 @@ function createBakePlanner() {
       ${available.length ? `<form data-bake-add><label>Variante aus der Merkliste
         <select required name="recipe" class="yeast-select"><option value="">Rezept auswählen</option>${available.map(({recipe,entry,index}) =>
           `<option value="${index}">${esc(recipe.name)} · ${esc(savedSummary(recipe,entry.settings))}</option>`).join('')}</select>
-        </label><button type="submit">Zum Backplan hinzufügen</button></form>`
+        </label><button type="submit">Zum Backplan hinzufügen</button></form>
+        <button class="bake-saved" onclick="go('Merkliste')">Zur Merkliste ${ico('Weiter')}</button>`
         : `<div class="${active.length?'plan-full':'empty'}">${active.length?'':ico('Backplan')}<p>${active.length ? 'Alle gemerkten Rezepte sind im Backplan.' : 'Speichere zuerst ein Rezept in der Merkliste.'}</p><button class="primary" onclick="go('Merkliste')">Zur Merkliste ${ico('Pfeil')}</button></div>`}
       </section><div class="bake-layout"><div>${active.map(card).join('')}</div><div id="bake-output"></div></div>`;
     expanded.forEach(group => {
@@ -7758,6 +7873,50 @@ if (globalThis.ResizeObserver) {
     document.documentElement.style.setProperty('--bottom-dock-height', dock.getBoundingClientRect().height + 'px');
   }).observe(dock);
 }
+// The dock remains in place while hidden, so measuring it never moves the
+// footer or changes the scroll position. Follow the actual visual stack.
+function connectFooter() {
+  const footer=document.querySelector('.signature');
+  const top=footer.querySelector('.signature-top');
+  const reminder=document.querySelector('#bake-reminder');
+  let frame=0;
+  function refresh(){
+    frame=0;
+    const panels=[...timerOverlay.children];
+    if(!panels.length && reminder.hidden)return;
+    const y=top.getBoundingClientRect().top;
+    const height=window.innerHeight;
+    const ordered=panels.map(el=>({el,bottom:el.getBoundingClientRect().bottom})).sort((a,b)=>b.bottom-a.bottom);
+    if(!reminder.hidden)ordered.unshift({el:reminder,bottom:reminder.getBoundingClientRect().bottom});
+    // Spread out multiple tall timers within the available footer height, even
+    // when several overlap in landscape or a single flick reaches the end.
+    const spacing=Math.min(62,Math.max(12,(footer.getBoundingClientRect().bottom-y-38)/ordered.length));
+    const atEnd=window.scrollY+height>=document.documentElement.scrollHeight-2;
+    let last=height+30;
+    for(const [i,{el,bottom}] of ordered.entries()) {
+      const threshold=Math.min(last,Math.max(bottom+32,height+14-i*spacing));
+      last=threshold;
+      const hide=atEnd || y<=threshold;
+      if(hide===el.classList.contains('clear-footer')) continue;
+      el.style.setProperty('--fade-delay',(reducedPanelMotion.matches ? 0 : (hide?i:ordered.length-i-1)*35)+'ms');
+      el.classList.toggle('clear-footer',hide);
+      el.inert=hide;
+    }
+  }
+  function queue(){
+    if(!frame)frame=requestAnimationFrame(refresh);
+  }
+  for(const type of ['scroll','resize','pageshow'])window.addEventListener(type,queue,{passive:true});
+  timerOverlay.addEventListener('scroll',queue,{passive:true});
+  window.visualViewport?.addEventListener('resize',queue);
+  if(window.ResizeObserver){
+    const observer=new ResizeObserver(queue);
+    for(const el of [app,footer,reminder,timerOverlay])observer.observe(el);
+  }
+  new MutationObserver(queue).observe(timerOverlay,{childList:true});
+  refresh();
+}
+
 const timerAudio = new Audio();
 const actionSoundSources = {
   muteToggle: "assets/ton-muteToggle.mp3",
@@ -7843,3 +8002,4 @@ else {
   home();
   writeRecipeHistory();
 }
+connectFooter();

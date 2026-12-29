@@ -167,7 +167,7 @@ function showCollection(){
       </div>
       <div id="match-count" class="sr" role="status"></div>
       <div id="results"></div>
-  </section>${credits()}`;
+  </section>`;
   renderCollection();
   bindGlider(app.querySelector('.switch'));
   pageCleanups.push(clearResults);
@@ -252,6 +252,7 @@ const recipePanels=d=>[
   ['method',d.ing.length?'Anleitung':d.cat==='Wissen'?'Notizen':'Anleitung','Rezepte']
 ];
 function coverMarkup(d,readOnly){
+  const photo=recipePhoto(d);
   const title=esc(titleParts(d).title);
   const line=headlines[d.pic.split('/').pop().split('.')[0]];
   const sections=recipePanels(d), [first]=sections[0];
@@ -265,7 +266,7 @@ function coverMarkup(d,readOnly){
         <h1 tabindex="-1">${title}</h1>${line?`<p>${esc(line)}</p>`:''}
       </div>
       <button class="hero-art" aria-label="Originalfoto vergrößern" onclick="showOriginal()">
-        <img src="${d.pic}" fetchpriority="high" alt="${esc(d.alt||d.name)}">
+        <img src="${photo.pic}" fetchpriority="high" alt="${esc(photo.alt||d.name)}">
       </button>
     </div>
     <div class="dock-origin"></div>
@@ -288,8 +289,7 @@ function coverMarkup(d,readOnly){
           <span class="sr" id="saveFeedback" role="status"></span>`}
         <button class="pill advance" data-to="${first}" onclick="jumpToSection(this.dataset.to)">${readOnly?'Lesen':'Anpassen'}</button>
       </div>
-    </nav>
-    ${readOnly?'':recipeHighlights(d)}`;
+    </nav>`;
 }
 function backToOverview(){
   closeChapters();
@@ -302,44 +302,23 @@ function toggleChapters(){
 }
 function closeChapters(){app.querySelector('.disclose')?.setAttribute('aria-expanded','false')}
 document.addEventListener('click',e=>{if(!e.target.closest('.sections'))closeChapters()});
+// A saved baked Calzone only changes its own detail view, never the catalogue.
+function recipePhoto(d){
+  return d.calzone && calzoneMethod==='baked'
+    ? {pic:'assets/calzone-ofen.hd.webp',alt:'Im Ofen gebackene Calzone mit Tomatensauce und geschmolzenem Gouda'}
+    : d;
+}
 function showOriginal(){
-  const item=data[idx];
+  const item=recipePhoto(data[idx]);
   fullPhoto({src:item.pic,alt:item.alt||item.name});
 }
-function recipeHighlights(d){
-  const size=d.bakeTimes || isCrepe(d) || (d.cat==='Pizza'&&!d.calzone);
-  const items=[
-    `<button type="button" class="story original" onclick="showOriginal()" aria-label="Rezeptfoto vergrößern">
-      <img src="${d.pic}" alt="${esc(d.alt||d.name)}">
-      <span class="story-text"><strong data-live="time"></strong><span data-live="description"></span></span>
-      <span class="zoom">${ico('Zoom')}</span></button>`,
-    `<div class="story measure">
-      <h3>${size?'Die Größe.':'Die Menge.'}</h3>
-      <div class="dimension"><div class="scale-face"><strong data-live="size"></strong><span data-live="unit"></span></div></div>
-      <div class="quick-choices"></div>
-    </div>`,
-    `<div class="story shopping-story">
-      <h3>Deine Zutaten.</h3>
-      <div class="sample-list"></div>
-      <button class="pill" onclick="jumpToSection('supply')">Alle Zutaten</button>
-    </div>`
-  ];
-  if(d.steps.length)items.push(`<div class="story phases-story"><h3>Dein Fahrplan.</h3>
-    <div class="clock-face">${Array.from({length:60},(_,i)=>`<i style="--angle:${6*i}deg"></i>`).join('')}
-    <strong data-live="count"></strong><span>Phasen</span></div>
-    <button class="pill" onclick="jumpToSection('route')">Zum Fahrplan</button></div>`);
-  return `<section class="recipe-highlights">
-    <div class="frame"><h2>Auf einen Blick.</h2>
-      <button class="text-btn" onclick="jumpToSection('supply')">Zu den Zutaten ${ico('Weiter')}</button></div>
-    ${deckMarkup(items,'Rezept-Highlights','story-deck')}
-  </section>`;
-}
 function workStart(d,readOnly){
+  const photo=recipePhoto(d);
   if(readOnly)return '<div id="work" class="frame reading-inner" tabindex="-1">';
   return `<div id="work" class="frame" tabindex="-1">
     <div class="work-art">
       <button class="side-photo editorial" onclick="showOriginal()" aria-label="Originalfoto ansehen">
-        <img src="${d.pic}" loading="lazy" alt="${esc(d.alt||d.name)}"><span class="zoom">${ico('Zoom')}</span>
+        <img src="${photo.pic}" loading="lazy" alt="${esc(photo.alt||d.name)}"><span class="zoom">${ico('Zoom')}</span>
       </button>
       <h2>${esc(titleParts(d).title)}</h2><p data-live="summary"></p>
     </div>
@@ -350,19 +329,7 @@ function workStart(d,readOnly){
 }
 function workEnd(d,readOnly){
   if(readOnly)return '</div>';
-  const list=matchingRecipes('',d.cat).filter(rec=>rec.i!==idx);
-  return `<div id="next-panel"></div></div></div>
-    ${list.length?`<section class="others"><div class="frame">
-      <h2>${esc(d.cat==='Küche'?'Mehr aus der Küche.':d.cat==='Süßes'?'Mehr Süßes.':'Weitere '+familyNames[d.cat]+'.')}</h2>
-      <div class="other-controls"><button class="circle" aria-label="Vorherige Rezepte" onclick="moveOthers(-1)">${ico('Zurück')}</button>
-      <button class="circle" aria-label="Weitere Rezepte" onclick="moveOthers(1)">${ico('Weiter')}</button></div></div>
-      <div class="other-rail">${list.map(({d,i})=>`<button class="other" onclick="openFeature(${i})">
-        <img src="${d.pic}" loading="lazy" alt=""><strong>${esc(titleParts(d).title)}</strong><small>${esc(shortFacts(d))}</small></button>`).join('')}</div>
-    </section>`:''}`;
-}
-function moveOthers(by){
-  const rail=app.querySelector('.other-rail');
-  rail.scrollBy({left:by*(rail.firstElementChild.offsetWidth+20),behavior:motion()});
+  return '<div id="next-panel"></div></div></div>';
 }
 function choosePanel(key,animate=true){
   const panels=recipePanels(data[idx]);
@@ -431,7 +398,7 @@ function connectScroll(){
         observer.unobserve(e.target);
       }
     },{rootMargin:'0px 0px -3% 0px'});
-    app.querySelectorAll('.recipe-highlights>.frame,.story-deck,#work,.others,.other').forEach(el=>observer.observe(el));
+    observer.observe(app.querySelector('#work'));
     pageCleanups.push(()=>observer.disconnect());
   }
 }
@@ -675,26 +642,6 @@ function enhanceOptions(){
     });
   });
 }
-function quickControls(d){
-  const source=app.querySelector('.sizes');
-  const target=app.querySelector('.quick-choices');
-  if(source && !isLoafBread(d) && !hasPortionPresets(d)){
-    const buttons=[...source.querySelectorAll('button')];
-    buttons.forEach(b=>{
-      const twin=document.createElement('button');
-      const label=b.querySelector('strong').textContent;
-      twin.textContent=b.dataset.crepeDiameter?b.dataset.crepeDiameter+' cm':label.includes('Ø')?label.slice(label.indexOf('Ø')):label.slice(0,1);
-      twin.onclick=()=>b.click();
-      twin.syncValue=()=>twin.setAttribute('aria-pressed',b.getAttribute('aria-pressed'));
-      target.append(twin);
-    });
-  }else if(app.querySelector('.quantity-picker')){
-    target.innerHTML=qtyButton(-1)+qtyButton(1);
-  }else{
-    target.innerHTML='<button class="pill">Menge ändern</button>';
-    target.firstElementChild.onclick=()=>app.querySelector('#options .mass-button,#options .open-choices')?.click();
-  }
-}
 function refreshBiga(){
   const d=data[idx];
   const before=app.querySelector('.biga');
@@ -713,11 +660,10 @@ function liveText(key,value){
 function updateLive(){
   const d=data[idx];
   if(!d?.ing.length)return;
-  app.querySelectorAll('.preference,.mass-button,.quick-choices button').forEach(el=>el.syncValue?.());
+  app.querySelectorAll('.preference,.mass-button').forEach(el=>el.syncValue?.());
   app.querySelectorAll('.amount-step').forEach(b=>{
     b.disabled=b.dataset.by==='-1'?qty<=(hasPortionPresets(d) ? 0.5 : 1):qty>=Number.MAX_SAFE_INTEGER;
   });
-  const count=app.querySelectorAll('#steps .step').length;
   const lines=app.querySelectorAll('#ingredients .row');
   const ingredients=lines.length+' Zutaten';
   const howLong=hasRollStockgareChoice(d)?(rollStockgareCold?'16 h':'9 h'):titleParts(d).time;
@@ -728,17 +674,7 @@ function updateLive(){
   const total=single+(mass&&!onlyWeight?' à '+mass:'');
   liveText('time',howLong||ingredients);
   liveText('qty',total);
-  liveText('description',[howLong?ingredients:'',count?count+' Phasen':total].filter(Boolean).join(' · '));
-  liveText('count',count);
   liveText('summary',savedSummary(d,currentRecipeSettings()));
-  const diameter=d.bakeTimes?(d.loaf?cakePreset(d,weight)?.label:cakePreset(d,weight)?.diameter):isCrepe(d)?crepeDiameter:d.cat==='Pizza'&&!d.calzone?pizzaSizes(d).find(s=>s.grams===weight)?.diameter:null;
-  const grams=onlyWeight||(!diameter&&app.querySelector('.sizes [data-preset-weight]'));
-  liveText('size',diameter||fmt(grams?weight:qty));
-  const sizeLabel=app.querySelector('.scale-face strong');
-  sizeLabel.style.setProperty('--digits',Math.max(3,sizeLabel.textContent.length));
-  liveText('unit',diameter?(d.loaf?'Kastenform':'cm Durchmesser'):grams?(d.ganache?'ml':'g'):unit);
-  const sample=app.querySelector('.sample-list');
-  sample.innerHTML=[...lines].slice(0,3).map(row=>`<div><span>${esc(row.querySelector('label').firstChild.textContent)}</span><strong>${esc(row.querySelector('strong').textContent)}</strong></div>`).join('');
   updateGathered();
 }
 function updateGathered(){
@@ -751,7 +687,6 @@ function updateGathered(){
 }
 
 
-let overview=false, phaseIndex=0;
 function phaseMarkup(name,duration,note,i){
   const done=checks.has(i);
   return `<article class="step" data-step="${i}">
@@ -764,65 +699,9 @@ function phaseMarkup(name,duration,note,i){
     ${duration?`<button class="step-timer pill" onclick="startFrom('${esc(duration)}')">${ico('Timer')} Timer</button>`:''}
   </article>`;
 }
-function switchStepView(){
-  overview=!overview;
-  syncSteps();
-}
-function movePhase(i,instant=false){
-  const box=app.querySelector('#steps');
-  if(!box?.children.length)return;
-  phaseIndex=Math.min(Math.max(0,i),box.children.length-1);
-  box.scrollTo({left:box.children[phaseIndex].offsetLeft-box.children[0].offsetLeft,behavior:instant?'instant':motion()});
-  markPhase(phaseIndex);
-}
-function markPhase(i){
-  phaseIndex=i;
-  const nav=app.querySelector('#step-nav');
-  if(!nav?.firstElementChild)return;
-  nav.querySelector('.prev').disabled=i===0;
-  nav.querySelector('.next').disabled=i===app.querySelector('#steps').children.length-1;
-  nav.querySelector('output').textContent=(i+1)+' / '+app.querySelector('#steps').children.length;
-}
 function syncSteps(){
-  const box=app.querySelector('#steps');
-  if(!box)return;
-  box.classList.toggle('overview',overview);
-  const items=[...box.children];
+  const items=app.querySelectorAll('#steps .step');
   items.forEach((card,i)=>{card.querySelector('.phase-number').textContent='Schritt '+(i+1)+' von '+items.length});
-  const toggle=app.querySelector('#step-view');
-  toggle.innerHTML=overview?'Einzeln '+ico('Alle'):'Alle Schritte '+ico('Liste');
-  const nav=app.querySelector('#step-nav');
-  nav.hidden=overview;
-  nav.innerHTML=`<button class="circle prev" aria-label="Vorheriger Schritt" onclick="movePhase(phaseIndex-1)">${ico('Zurück')}</button>
-      <output></output><button class="circle next" aria-label="Nächster Schritt" onclick="movePhase(phaseIndex+1)">${ico('Weiter')}</button>`;
-  if(!overview)movePhase(phaseIndex,true);
-}
-function bindSteps(){
-  const box=app.querySelector('#steps');
-  if(!box)return;
-  overview=false;
-  phaseIndex=Math.max(0,[...box.children].findIndex(x=>!x.querySelector('input').checked));
-  box.addEventListener('scroll',()=>{
-    if(overview||!box.children[1]||box.clientWidth===0)return;
-    const i=Math.round(box.scrollLeft/(box.children[1].offsetLeft-box.children[0].offsetLeft));
-    if(i!==phaseIndex&&box.children[i])markPhase(i);
-  },{passive:true});
-  box.addEventListener('change',e=>{
-    if(!overview&&e.target.checked&&phaseIndex<box.children.length-1){
-      const initial=phaseIndex;
-      const after=setTimeout(()=>{
-        if(box.isConnected&&initial===phaseIndex&&!overview&&e.target.checked&&activePanel==='route')movePhase(initial+1);
-      },510);
-      pageCleanups.push(()=>clearTimeout(after));
-    }
-  });
-  box.addEventListener('keydown',e=>{
-    if(overview||!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();
-    movePhase(phaseIndex+(e.key==='ArrowRight'?1:-1));
-    box.children[phaseIndex].querySelector('input').focus({preventScroll:true});
-  });
-  syncSteps();
 }
 function bindDetailView(){
   const d=data[idx];
@@ -831,13 +710,11 @@ function bindDetailView(){
     enhanceOptions();
     const temp=app.querySelector('.biga select');
     if(temp)enhanceSelect(temp);
-    quickControls(d);
-    bindSteps();
+    syncSteps();
     updateLive();
-    bindDeck(app.querySelector('.story-deck'));
     const changed=new MutationObserver(records=>{
       if(!app.querySelector('#work'))return;
-      if(records.some(r=>r.target.id==='steps')){phaseIndex=0;syncSteps()}
+      if(records.some(r=>r.target.id==='steps'))syncSteps();
       updateLive();
       // Never replace the collection's history entry during initial recipe rendering.
       if(history.state?.manufaktur?.index===idx)writeRecipeHistory();
@@ -852,7 +729,7 @@ function bindDetailView(){
     });
   }
   choosePanel(activePanel,false);
-  app.querySelectorAll('.task-switch,.segments,.sizes,.quick-choices').forEach(bindGlider);
+  app.querySelectorAll('.task-switch,.segments,.sizes').forEach(bindGlider);
   connectScroll();
   if(d.ing.length) designNotes();
   app.querySelector('#method').addEventListener('click',e=>{

@@ -16,12 +16,12 @@
         document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="studio.css?v=4.6">
-  <link rel="stylesheet" href="recipe.css?v=4.7">
+  <link rel="stylesheet" href="studio.css?v=4.8">
+  <link rel="stylesheet" href="recipe.css?v=4.8">
   <link rel="preload" href="assets/napoli.webp" as="image" fetchpriority="high">
-  <script defer src="studio.js?v=4.3"></script>
-  <script defer src="experience.js?v=4.7"></script>
-  <script defer src="app.js?v=4.7"></script>
+  <script defer src="studio.js?v=4.8"></script>
+  <script defer src="experience.js?v=4.8"></script>
+  <script defer src="app.js?v=4.8"></script>
 </head>
 <body>
 <header id="masthead">
@@ -75,12 +75,13 @@
 </dialog>
 <dialog id="timer-duration-dialog" aria-labelledby="timer-duration-title">
   <form id="timer-duration-form">
-    <h2 id="timer-duration-title"><span data-panel-icon="Timer"></span>Timer einstellen</h2>
+    <h2 id="timer-duration-title" tabindex="-1" autofocus><span data-panel-icon="Timer"></span>Timer einstellen</h2>
     <div class="timer-duration-fields">
-      <label>Stunden<select id="timer-duration-hours"></select><span data-panel-icon="Auswahl"></span></label>
+      <label>Stunden<input id="timer-duration-hours" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="0" autocomplete="off" maxlength="3" enterkeyhint="done" aria-describedby="timer-gesture"><span data-panel-icon="Auswahl"></span></label>
       <span class="time-colon" aria-hidden="true">:</span>
-      <label>Minuten<select id="timer-duration-minutes"></select><span data-panel-icon="Auswahl"></span></label>
+      <label>Minuten<input id="timer-duration-minutes" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="0" autocomplete="off" maxlength="2" enterkeyhint="done" aria-describedby="timer-gesture"><span data-panel-icon="Auswahl"></span></label>
     </div>
+    <p id="timer-gesture">Tippen oder nach oben und unten ziehen</p>
     <label class="timer-manual" hidden>Minuten<input id="timer-duration-manual" inputmode="decimal" autocomplete="off"></label>
     <div class="timer-duration-actions">
       <button type="button" id="timer-duration-cancel">Abbrechen</button>
@@ -119,6 +120,7 @@
 </template>
 <div id="bottom-dock">
   <aside id="bake-reminder" aria-label="Nächster Backschritt" hidden>
+    <button id="bake-reminder-open" type="button" aria-label="Gesamten Backplan öffnen" aria-describedby="bake-reminder-status bake-reminder-step bake-reminder-time"></button>
     <div class="reminder-info" role="status" aria-atomic="true">
       <div class="reminder-heading"><span data-panel-icon="Backplan"></span><span id="bake-reminder-status"></span></div>
       <div class="reminder-details">
